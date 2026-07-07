@@ -1,0 +1,33 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'core/config/app_config.dart';
+import 'core/di/injection.dart';
+import 'core/theme/app_theme.dart';
+import 'core/utils/routes_manager.dart';
+import 'features/dynamic_steps/presentation/cubit/dynamic_steps_cubit.dart';
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    AppConfig.currentLang = context.locale;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => instance<DynamicStepsCubit>()),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        onGenerateRoute: RoutesManager.router,
+        initialRoute: RoutesManager.login,
+        localizationsDelegates: context.localizationDelegates,
+        supportedLocales: context.supportedLocales,
+        locale: context.locale,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.light,
+      ),
+    );
+  }
+}

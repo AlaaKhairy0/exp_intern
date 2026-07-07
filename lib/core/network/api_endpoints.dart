@@ -1,0 +1,30 @@
+class ApiEndpoints {
+  ApiEndpoints._();
+
+  static const String baseUrl = 'https://crmtest.massadrhr.com:8006/';
+
+  static const String login = 'Account/Login';
+  static const String firstStep = 'Steps/FirstStep';
+  static const String servicesForService = 'Service/ServicesForService';
+  static const String savedAddresses =
+      'SavedContactLocation/ContactSavedAddress';
+
+  // static const String chooseAddress = 'HourlyContract/SavedAddresses';
+  static const String resourceGroupsByService =
+      'ResourceGroup/GetResourceGroupsByService';
+  static const String numOfVisitsHourlyContract = 'HourlyContract/NumOfVisits';
+  static const String numOfWorkersHourlyContract =
+      'HourlyContract/NumOfWorkers';
+  static const String shiftsHourlyContract = 'HourlyContract/Shifts';
+  static const String contractDurationHourlyContract =
+      'HourlyContract/ContractDuration';
+  static const String shiftHoursHourlyContract = 'HourlyContract/ShiftHours';
+  static const String timeSlotByServiceId =
+      'HourlyTimeSlot/GetTimeSlotByServiceIdForDDL';
+  static const String arrivalTime = 'HourlyTimeSlot/GetArrivalTime';
+  static const String fixedPackages = 'HourlyContract/FixedPackage';
+  static const String availableDaysWithDate =
+      'HourlyPricing/AvailableDaysWithDate';
+  static const String hourlyPricing =
+      'HourlyPricing/HourlyPricing';
+}
