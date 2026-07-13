@@ -244,13 +244,19 @@ class _HourlyPackagePromotionScreenState
                           if (clickedDate.isEmpty) return;
 
                           setState(() {
-                            if (selectedDates.contains(clickedDate)) {
-                              if (maxAllowedVisits > 1) {
-                                selectedDates.remove(clickedDate);
+                            if (maxAllowedVisits == 1) {
+                              if (selectedDates.contains(clickedDate)) {
+                                selectedDates.clear();
+                              } else {
+                                selectedDates = [clickedDate];
                               }
                             } else {
-                              if (selectedDates.length < maxAllowedVisits) {
-                                selectedDates.add(clickedDate);
+                              if (selectedDates.contains(clickedDate)) {
+                                selectedDates.remove(clickedDate);
+                              } else {
+                                if (selectedDates.length < maxAllowedVisits) {
+                                  selectedDates.add(clickedDate);
+                                }
                               }
                             }
                           });
@@ -258,13 +264,10 @@ class _HourlyPackagePromotionScreenState
                           if (selectedDates.length == maxAllowedVisits) {
                             _triggerHourlyPricing();
                           } else {
-                            context
-                                .read<HourlyContractCubit>()
-                                .clearHourlyPricing();
+                            context.read<HourlyContractCubit>().clearHourlyPricing();
                           }
                         },
                       ),
-
                       _buildPackageCardSection(state),
 
                       _buildFooterSection(state, maxAllowedVisits),
@@ -308,10 +311,7 @@ class _HourlyPackagePromotionScreenState
             child: Text('عفواً، لا توجد باقات متاحة حالياً.'),
           );
         }
-        updatedRequestModel = updatedRequestModel.copyWith(
-          selectedHourlyPricingId:
-              state.hourlyPricing?.hourlyPackages.first.selectedHourlyPricingId,
-        );
+
         return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -334,7 +334,6 @@ class _HourlyPackagePromotionScreenState
         return const SizedBox();
     }
   }
-
   Widget _buildFooterSection(HourlyContractState state, int maxAllowedVisits) {
     final isButtonEnabled =
         selectedDates.length == maxAllowedVisits &&
@@ -362,39 +361,44 @@ class _HourlyPackagePromotionScreenState
           spacing: 12,
           children: [
             Expanded(
-              child: CustomButton(
+              child:
+              CustomButton(
                 text: LocaleKeys.hourly_service_completeContract.tr(),
                 backgroundColor: isButtonEnabled
                     ? context.colors.primary
                     : context.colors.tertiary.withOpacity(.4),
                 onPressed: isButtonEnabled
                     ? () {
-                        final dynamicStepState = context
-                            .read<DynamicStepsCubit>()
-                            .state;
-                        final stepData = dynamicStepState.currentStepData;
+                  final dynamicStepState = context.read<DynamicStepsCubit>().state;
+                  final hourlyContractState = context.read<HourlyContractCubit>().state;
+                  final stepData = dynamicStepState.currentStepData;
 
-                        if (stepData != null) {
-                          setState(() {
-                            _isSubmittingPackage = true;
-                          });
-                          context.read<DynamicStepsCubit>().executeStepAction(
-                            controller: stepData.controller ?? '',
-                            action: stepData.action ?? '',
-                            httpMethod: stepData.httpMethod ?? 'Post',
-                            queryParameters: {'stepId': widget.stepId},
-                            body: updatedRequestModel.toSelectPackageJson(),
-                          );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'برجاء الانتظار حتى تحميل بيانات الخطوة',
-                              ),
-                            ),
-                          );
-                        }
-                      }
+                  final selectedPackage = hourlyContractState.hourlyPricing?.hourlyPackages.firstOrNull;
+
+                  if (stepData != null && selectedPackage != null) {
+                    setState(() {
+                      _isSubmittingPackage = true;
+                    });
+
+                    final finalPayload = updatedRequestModel.copyWith(
+                      selectedHourlyPricingId: selectedPackage.selectedHourlyPricingId,
+                    );
+
+                    context.read<DynamicStepsCubit>().executeStepAction(
+                      controller: stepData.controller ?? '',
+                      action: stepData.action ?? '',
+                      httpMethod: stepData.httpMethod ?? 'Post',
+                      queryParameters: {'stepId': widget.stepId},
+                      body: finalPayload.toSelectPackageJson(),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('برجاء الانتظار حتى تحميل بيانات الخطوة والباقة'),
+                      ),
+                    );
+                  }
+                }
                     : () {},
               ),
             ),

@@ -5,6 +5,7 @@ import 'package:exp_intern_app/core/widgets/custom_button.dart';
 import 'package:exp_intern_app/features/dynamic_steps/presentation/cubit/dynamic_steps_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../../core/utils/routes_manager.dart';
 import '../../../../../generated/locale_keys.g.dart';
 import '../cubit/hourly_contract_cubit.dart';
 import '../cubit/hourly_contract_states.dart';
@@ -128,7 +129,11 @@ class _HourlyContractSuccessScreenState
                     isOutlined: true,
                     textColor: context.colors.primary,
                     onPressed: () {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      Navigator.pushNamedAndRemoveUntil(
+                        context,
+                        RoutesManager.main,
+                        (route) => false,
+                      );
                     },
                   ),
                   context.verticalSpace(24),
