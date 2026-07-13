@@ -1,11 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/routes_manager.dart';
+import 'core/widgets/request_item.dart';
 import 'features/dynamic_steps/presentation/cubit/dynamic_steps_cubit.dart';
+
+final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -27,6 +31,17 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.light,
+        navigatorObservers: [
+          routeObserver,
+        ],
+        navigatorKey: Get.key,
+        builder: (context, child) {
+          return Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: child,
+            floatingActionButton: const RequestItem(),
+          );
+        },
       ),
     );
   }

@@ -19,23 +19,34 @@ class PackageDetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Table(
+        columnWidths: const {
+          0: FlexColumnWidth(3),
+          1: FlexColumnWidth(6),
+        },
+        defaultVerticalAlignment: TableCellVerticalAlignment.top,
         children: [
-          Text(
-            '$label:  ',
-            style: context.textTheme.labelSmall?.copyWith(
-              color: context.colors.onSurface.withOpacity(.55),
-            ),
-          ),
-          customValueWidget ??
+          TableRow(
+            children: [
               Text(
-                value,
-                style: context.textTheme.bodySmall?.copyWith(
-                  fontWeight: isHighlight ? FontWeight.w800 : FontWeight.bold,
-                  color: isHighlight ? context.colors.secondary : context.colors.onSurface,
+                '$label:  ',
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: context.colors.onSurface.withOpacity(.55),
                 ),
               ),
+
+              customValueWidget ??
+                  Text(
+                    value,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      fontWeight: isHighlight ? FontWeight.w800 : FontWeight.bold,
+                      color: isHighlight ? context.colors.secondary : context.colors.onSurface,
+                    ),
+                    maxLines: 3,
+                    softWrap: true,
+                  ),
+            ],
+          ),
         ],
       ),
     );

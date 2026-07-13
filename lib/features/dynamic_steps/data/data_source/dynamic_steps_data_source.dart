@@ -21,6 +21,12 @@ abstract class DynamicStepsDataSource {
     Map<String, dynamic>? queryParameters,
     dynamic body,
   });
+
+  Future<BaseResponseModel<DynamicStepModel>> getStepDetailsByActionName({
+    required int serviceType,
+    required String stepId,
+    required String actionName,
+  });
 }
 
 @LazySingleton(as: DynamicStepsDataSource)
@@ -75,6 +81,25 @@ class DynamicStepsDataSourceImpl implements DynamicStepsDataSource {
       return BaseResponseModel<DynamicStepModel>.fromJson(
         response.data,
         (json) => DynamicStepModel.fromJson(json),
+      );
+    });
+  }
+
+  @override
+  Future<BaseResponseModel<DynamicStepModel>> getStepDetailsByActionName({required int serviceType, required String stepId, required String actionName}) {
+    return remoteDataSourceHandler(() async {
+      final response = await _dioClient.get(
+        ApiEndpoints.stepDetailsByActionName,
+
+        queryParameters: {
+          'serviceType': serviceType,
+          'actionName': actionName,
+          'stepId': stepId,
+        },
+      );
+      return BaseResponseModel<DynamicStepModel>.fromJson(
+        response.data,
+            (json) => DynamicStepModel.fromJson(json),
       );
     });
   }

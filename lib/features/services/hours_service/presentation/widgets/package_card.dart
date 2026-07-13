@@ -50,7 +50,6 @@ class PackageCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              // عرض الأسعار الحالي والمشطوب
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [

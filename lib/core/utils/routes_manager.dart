@@ -6,6 +6,7 @@ import 'package:exp_intern_app/features/authentication/presentation/screens/rese
 import 'package:exp_intern_app/features/home/presentation/screens/main_screen.dart';
 import 'package:exp_intern_app/features/resource_group/presentation/cubit/resource_group_cubit.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/cubit/hourly_contract_cubit.dart';
+import 'package:exp_intern_app/features/services/hours_service/presentation/screens/hourly_contract_success.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/screens/hourly_package_promotion_screen.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/screens/design_your_package_screen.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/screens/fixed_packages_screen.dart';
@@ -32,6 +33,7 @@ class RoutesManager {
   static const String fixedPackages = 'FixedPackage';
   static const String designYourPackage = 'HourlySelectPackage';
   static const String hourlyPackagePromotion = 'HourlyPackagePromotion';
+  static const String hourlyCreatedSuccess = 'HourlyCreatedSuccess';
 
   static Route? router(RouteSettings settings) {
     switch (settings.name) {
@@ -39,10 +41,11 @@ class RoutesManager {
         return MaterialPageRoute(builder: (context) => const RegisterScreen());
       case login:
         return MaterialPageRoute(
-          builder: (context) => BlocProvider(
-            create: (context) => instance<AuthCubit>(),
-            child: const LoginScreen(),
-          ),
+          builder: (context) =>
+              BlocProvider(
+                create: (context) => instance<AuthCubit>(),
+                child: const LoginScreen(),
+              ),
         );
       case forgotPassword:
         return MaterialPageRoute(
@@ -60,12 +63,13 @@ class RoutesManager {
       case servicesForService:
         final serviceType = settings.arguments as int;
         return MaterialPageRoute(
-          builder: (context) => MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (context) => instance<ServicesCubit>()),
-            ],
-            child: ServicesScreen(serviceType: serviceType),
-          ),
+          builder: (context) =>
+              MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (context) => instance<ServicesCubit>()),
+                ],
+                child: ServicesScreen(serviceType: serviceType),
+              ),
         );
       case savedAddresses:
         final args = settings.arguments as Map<String, dynamic>? ?? {};
@@ -73,13 +77,14 @@ class RoutesManager {
         final stepData = args['stepData'] as DynamicStepModel;
 
         return MaterialPageRoute(
-          builder: (context) => BlocProvider(
-            create: (context) => instance<AddressCubit>(),
-            child: SavedAddressesScreen(
-              serviceId: serviceId,
-              currentStepData: stepData,
-            ),
-          ),
+          builder: (context) =>
+              BlocProvider(
+                create: (context) => instance<AddressCubit>(),
+                child: SavedAddressesScreen(
+                  serviceId: serviceId,
+                  currentStepData: stepData,
+                ),
+              ),
         );
       case fixedPackages:
         final args = settings.arguments as Map<String, dynamic>? ?? {};
@@ -87,36 +92,40 @@ class RoutesManager {
         final stepData = args['stepData'] as DynamicStepModel;
 
         return MaterialPageRoute(
-          builder: (context) => MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (context) => instance<ResourceGroupCubit>()),
-              BlocProvider(
-                create: (context) => instance<HourlyContractCubit>(),
+          builder: (context) =>
+              MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                      create: (context) => instance<ResourceGroupCubit>()),
+                  BlocProvider(
+                    create: (context) => instance<HourlyContractCubit>(),
+                  ),
+                ],
+                child: FixedPackagesScreen(
+                  serviceId: serviceId,
+                  currentStepData: stepData,
+                ),
               ),
-            ],
-            child: FixedPackagesScreen(
-              serviceId: serviceId,
-              currentStepData: stepData,
-            ),
-          ),
         );
       case designYourPackage:
         final args = settings.arguments as Map<String, dynamic>? ?? {};
         final serviceId = args['serviceId'] as String? ?? '';
-        final stepId = args['stepId'] as String? ?? '';
+        final stepData = args['stepData'] as DynamicStepModel;
         return MaterialPageRoute(
-          builder: (context) => MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (context) => instance<ResourceGroupCubit>()),
-              BlocProvider(
-                create: (context) => instance<HourlyContractCubit>(),
+          builder: (context) =>
+              MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                      create: (context) => instance<ResourceGroupCubit>()),
+                  BlocProvider(
+                    create: (context) => instance<HourlyContractCubit>(),
+                  ),
+                ],
+                child: DesignYourPackageScreen(
+                  serviceId: serviceId,
+                  currentStepData: stepData,
+                ),
               ),
-            ],
-            child: DesignYourPackageScreen(
-              serviceId: serviceId,
-              stepId: stepId,
-            ),
-          ),
         );
       case hourlyPackagePromotion:
         final args = settings.arguments as Map<String, dynamic>? ?? {};
@@ -124,20 +133,37 @@ class RoutesManager {
         final stepId = args['stepId'] as String? ?? '';
         final hourlyCubit = args['cubit'] as HourlyContractCubit;
         final requestModel =
-            args['requestModel'] as DynamicHourlyReservationModel;
+        args['requestModel'] as DynamicHourlyReservationModel;
         return MaterialPageRoute(
-          builder: (context) => BlocProvider.value(
-            value: hourlyCubit,
-            child: HourlyPackagePromotionScreen(
-              serviceId: serviceId,
-              stepId: stepId,
-              requestModel: requestModel,
-            ),
-          ),
+          builder: (context) =>
+              BlocProvider.value(
+                value: hourlyCubit,
+                child: HourlyPackagePromotionScreen(
+                  serviceId: serviceId,
+                  stepId: stepId,
+                  requestModel: requestModel,
+                ),
+              ),
+        );
+      case hourlyCreatedSuccess:
+        return MaterialPageRoute(
+          builder: (context) =>
+              MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                      create: (context) => instance<ResourceGroupCubit>()),
+                  BlocProvider(
+                    create: (context) => instance<HourlyContractCubit>(),
+                  ),
+                ],
+                child: HourlyContractSuccessScreen(
+                ),
+              ),
         );
       default:
         return MaterialPageRoute(
-          builder: (context) => const Scaffold(
+          builder: (context) =>
+          const Scaffold(
             body: Center(child: Text('هذه الصفحة غير موجودة!')),
           ),
         );

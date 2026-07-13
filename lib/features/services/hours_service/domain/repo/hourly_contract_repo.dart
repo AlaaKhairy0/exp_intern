@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:exp_intern_app/core/network/error/failure.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/hourly_contarct_success_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/shifts_model.dart';
 
 import '../../data/models/available_day_with_date_model.dart';
@@ -57,5 +58,8 @@ abstract class HourlyContractRepo {
   Future<Either<Failure, HourlyPricingModel>> getHourlyPricing({
     required String stepId,
     required DynamicHourlyReservationModel requestModel,
+  });
+  Future<Either<Failure, ContractSuccessModel>> getHourlyContractSuccess({
+    required String stepId,
   });
 }

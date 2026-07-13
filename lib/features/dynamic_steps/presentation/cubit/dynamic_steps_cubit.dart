@@ -19,7 +19,7 @@ class DynamicStepsCubit extends Cubit<DynamicStepsState> {
 
     final result = await _dynamicStepsRepository.getFirstStep(
       serviceType: serviceType,
-      serviceId: serviceId
+      serviceId: serviceId,
     );
 
     result.fold(
@@ -80,7 +80,44 @@ class DynamicStepsCubit extends Cubit<DynamicStepsState> {
       },
     );
   }
+
+  Future<void> getStepDetailsByActionName({
+    required int serviceType,
+    required String stepId,
+    required String actionName,
+  }) async {
+    emit(state.copyWith(getStepStatus: RequestStatus.loading));
+
+    final result = await _dynamicStepsRepository.getStepDetailsByActionName(
+      serviceType: serviceType,
+      actionName: actionName,
+      stepId: stepId,
+    );
+
+    result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            getStepStatus: RequestStatus.error,
+            errorMessage: failure.message,
+          ),
+        );
+      },
+      (stepByActionName) {
+        emit(
+          state.copyWith(
+            getStepStatus: RequestStatus.success,
+            currentStepData: stepByActionName,
+            errorMessage: null,
+          ),
+        );
+      },
+    );
+  }
+
   void resetStatus() {
-    emit(state.copyWith(getStepStatus: RequestStatus.initial, errorMessage: null));
+    emit(
+      state.copyWith(getStepStatus: RequestStatus.initial, errorMessage: null),
+    );
   }
 }

@@ -16,4 +16,10 @@ abstract class DynamicStepsRepository {
     Map<String, dynamic>? queryParameters,
     dynamic body,
   });
+
+  Future<Either<Failure, DynamicStepModel>> getStepDetailsByActionName({
+    required int serviceType,
+    required String stepId,
+    required String actionName,
+  });
 }

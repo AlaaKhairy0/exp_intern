@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../../core/base/request_status_enum.dart';
 import '../../../../../core/widgets/custom_drop_down_field.dart';
+import '../../../../dynamic_steps/data/models/dynamic_step_model.dart';
 import '../../../../resource_group/presentation/cubit/resource_group_cubit.dart';
 import '../../../../resource_group/presentation/cubit/resource_group_state.dart';
 import '../../data/models/dynamic_hourly_reservation_model.dart';
@@ -17,12 +18,12 @@ import '../../../../../generated/locale_keys.g.dart';
 
 class DesignYourPackageScreen extends StatefulWidget {
   final String serviceId;
-  final String stepId;
+  final DynamicStepModel currentStepData;
 
   const DesignYourPackageScreen({
     super.key,
     required this.serviceId,
-    required this.stepId,
+    required this.currentStepData,
   });
 
   @override
@@ -90,7 +91,7 @@ class _DesignYourPackageScreenState extends State<DesignYourPackageScreen> {
               RoutesManager.hourlyPackagePromotion,
               arguments: {
                 'serviceId': widget.serviceId,
-                'stepId': widget.stepId,
+                'stepId': widget.currentStepData.stepId,
                 'requestModel': requestBody,
                 'cubit': context.read<HourlyContractCubit>(),
               },
@@ -215,7 +216,7 @@ class _DesignYourPackageScreenState extends State<DesignYourPackageScreen> {
                           if (val != null && selectedShift != null) {
                             context.read<HourlyContractCubit>().getTimeSlots(
                               serviceId: widget.serviceId,
-                              stepId: widget.stepId,
+                              stepId: widget.currentStepData.stepId ?? '',
                               shift: selectedShift!,
                               hours: val,
                             );
@@ -298,8 +299,10 @@ class _DesignYourPackageScreenState extends State<DesignYourPackageScreen> {
                         disableDates: selectedTimeSlotModel?.disableDates,
                         onTap: (pickedDate) {
                           setState(() {
-                            firstVisitDate =
-                                DateFormat('dd/MM/yyyy', 'en_US').format(pickedDate);
+                            firstVisitDate = DateFormat(
+                              'dd/MM/yyyy',
+                              'en_US',
+                            ).format(pickedDate);
                           });
                         },
                       ),
@@ -328,7 +331,8 @@ class _DesignYourPackageScreenState extends State<DesignYourPackageScreen> {
                                 context
                                     .read<HourlyContractCubit>()
                                     .getAvailableDaysWithDate(
-                                      stepId: widget.stepId,
+                                      stepId:
+                                          widget.currentStepData.stepId ?? '',
                                       requestModel: requestBody,
                                     );
                               },

@@ -87,6 +87,8 @@
     "back": "رجوع"
   },
   "hourly_service": {
+    "availableServicesTitle": "الخدمات المتاحة",
+    "noServicesAvailable": "لا توجد خدمات متاحة حالياً",
     "designYourPackageTitle": "صمم عرضك",
     "nationalityLabel": "الجنسية",
     "nationalityHint": "اختر الجنسية",
@@ -121,7 +123,15 @@
     "noDataAvailable": "عفوا لا يوجد بيانات حاليا",
     "stepTransitionError": "حدث خطأ أثناء الانتقال للخطوة التالية",
     "generalError": "حدث خطأ ما",
-    "noMatchingPackagesAvailable": "عفوا لا توجد باقات متاحة تطابق اختياراتك حالياً"
+    "noMatchingPackagesAvailable": "عفوا لا توجد باقات متاحة تطابق اختياراتك حالياً",
+    "contractSuccessTitle": "نجاح التعاقد",
+    "contractRegisteredSuccess": "تم تسجيل التعاقد بنجاح",
+    "contractNumberLabel": "رقم العقد",
+    "contractValueLabel": "قيمة العقد {} ريال",
+    "payToActivate": "ادفع {} لتفعيل التعاقد",
+    "backToHome": "العودة للرئيسية",
+    "defaultPaymentNote": "عملية إلغاء العقد تتم بشكل تلقائي.",
+    "errorLoadingContract": "حدث خطأ أثناء تحميل بيانات العقد"
   },
   "weeklyVisitName": "عدد الزيارات الأسبوعية",
   "employeeNumberName": "عدد العاملات",
@@ -130,5 +140,13 @@
   "totalVisitName": "إجمالي الزيارات",
   "resourceGroupName": "الجنسية",
   "currency": "ريال",
-  "finalPrice": "السعر النهائي"
+  "finalPrice": "السعر النهائي",
+  "displayName": "اسم الباقة",
+  "packagePrice": "سعر الباقة",
+  "hoursNumber": "عدد الساعات",
+  "promotionTotalDiscountPercent": "نسبة الخصم الإجمالية",
+  "priceAfterTotalDiscount": "السعر بعد الخصم",
+  "freeVisitsCount": "عدد الزيارات المجانية",
+  "vatRate": "نسبة ضريبة القيمة المضافة",
+  "vatAmount": "قيمة ضريبة القيمة المضافة"
 }

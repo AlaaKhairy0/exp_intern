@@ -83,25 +83,21 @@ class _FixedPackageCardState extends State<FixedPackageCard>
     final bool hasPriceMetadata = propertiesJson.containsKey('finalPrice');
     final PropertyMetadata? priceMetadata = hasPriceMetadata
         ? PropertyMetadata.fromJson(
-      propertiesJson['finalPrice'] as Map<String, dynamic>,
-    )
+            propertiesJson['finalPrice'] as Map<String, dynamic>,
+          )
         : null;
 
     String promotionDesc = '';
-    if (packageMap['promotionOfferList'] != null &&
-        packageMap['promotionOfferList'] is List) {
-      final list = packageMap['promotionOfferList'] as List;
+    if (widget.package.promotionOfferList != null) {
+      final list = widget.package.promotionOfferList!;
       promotionDesc = list
           .map((offer) {
-        if (offer is Map) {
-          return offer['promotionDescription']?.toString() ?? '';
-        }
-        try {
-          return offer.promotionDescription?.toString() ?? '';
-        } catch (_) {
-          return '';
-        }
-      })
+            try {
+              return (offer as dynamic).promotionDescription?.toString() ?? '';
+            } catch (_) {}
+
+            return '';
+          })
           .where((desc) => desc.isNotEmpty)
           .join('\n');
     }
@@ -123,10 +119,11 @@ class _FixedPackageCardState extends State<FixedPackageCard>
             customValueWidget: DynamicPropertyText(
               rawValue: packageMap[key],
               metadata: metadata,
+              maxLines: 3,
               defaultStyle:
-              context.textTheme.bodyMedium?.copyWith(
-                color: context.colors.onSurface,
-              ) ??
+                  context.textTheme.bodyMedium?.copyWith(
+                    color: context.colors.onSurface,
+                  ) ??
                   const TextStyle(),
             ),
           ),
@@ -144,13 +141,14 @@ class _FixedPackageCardState extends State<FixedPackageCard>
             : context.colors.tertiary.withOpacity(.1),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isExpanded ? context.colors.primary : context.colors.onSurface.withOpacity(.2),
+          color: isExpanded
+              ? context.colors.primary
+              : context.colors.onSurface.withOpacity(.2),
           width: isExpanded ? 1.5 : 1,
         ),
       ),
       child: Column(
         children: [
-          // 1️⃣ هيدر الكارت: وظيفته فقط الفتح والقفل (سواء مفتوح أو مقفول)
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _toggleExpand,
@@ -245,22 +243,23 @@ class _FixedPackageCardState extends State<FixedPackageCard>
                                   rawValue: widget.package.finalPrice ?? 0,
                                   metadata: priceMetadata,
                                   defaultStyle:
-                                  context.textTheme.bodyMedium?.copyWith(
-                                    color: context.colors.onSurface,
-                                    fontWeight: FontWeight.bold,
-                                  ) ??
+                                      context.textTheme.bodyMedium?.copyWith(
+                                        color: context.colors.onSurface,
+                                        fontWeight: FontWeight.bold,
+                                      ) ??
                                       const TextStyle(),
                                 ),
                               context.horizontalSpace(8),
-                              Text(
-                                '${widget.package.totalPriceWithVatBeforePromotion ?? 0} ${"currency".tr()}',
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  decoration: TextDecoration.lineThrough,
-                                  color: context.colors.onSurface.withOpacity(
-                                    .4,
+                              if (widget.package.finalPrice != widget.package.totalPriceWithVatBeforePromotion)
+                                Text(
+                                  '${widget.package.totalPriceWithVatBeforePromotion ?? 0} ${"currency".tr()}',
+                                  style: context.textTheme.labelSmall?.copyWith(
+                                    decoration: TextDecoration.lineThrough,
+                                    color: context.colors.onSurface.withOpacity(
+                                      .4,
+                                    ),
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                         ),

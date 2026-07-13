@@ -64,6 +64,29 @@ class DynamicHourlyReservationModel {
       if (timeSlotId != null) 'timeSlotId': timeSlotId,
     };
   }
+
+  Map<String, dynamic> toSelectPackageJson() {
+    return {
+      'hourlyPricingId': selectedHourlyPricingId,
+      'resourceGroupId': resourceGroupId,
+      'serviceId': serviceId,
+      'contractDuration': contractDuration?.toString() ?? '1',
+      'hoursCount': hoursCount?.toString() ?? '4',
+      'timeSlotId': timeSlotId,
+      'empcount': empCount ?? 1,
+      'weeklyvisits': weeklyVisits ?? 1,
+      'visitShift': visitShift ?? 1,
+      'promotionCode': promotionCode,
+      'days': days,
+      'startDate': contractStartDate ?? startDate,
+      // 'extraVisits': '0',
+      // 'isQuestionerDone': true,
+      // 'newShiftEndDate': newShiftEndDate,
+      // 'newShiftStartDate': newShiftStartDate,
+      // 'ContactPerson': null,
+    };
+  }
+
   DynamicHourlyReservationModel copyWith({
     String? selectedHourlyPricingId,
     String? resourceGroupId,

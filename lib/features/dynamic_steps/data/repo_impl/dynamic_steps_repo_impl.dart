@@ -23,7 +23,7 @@ class DynamicStepsRepositoryImpl implements DynamicStepsRepository {
     return repositoryHandler(() async {
       final response = await _remoteDataSource.getFirstStep(
         serviceType: serviceType,
-        serviceId: serviceId
+        serviceId: serviceId,
       );
 
       if (response.status == 200 && response.data != null) {
@@ -51,6 +51,29 @@ class DynamicStepsRepositoryImpl implements DynamicStepsRepository {
         httpMethod: httpMethod,
         queryParameters: queryParameters,
         body: body,
+      );
+
+      if (response.status == 200 && response.data != null) {
+        return response.data!;
+      } else {
+        throw ServerException(
+          response.message ?? LocaleKeys.auth_serverError.tr(),
+        );
+      }
+    });
+  }
+
+  @override
+  Future<Either<Failure, DynamicStepModel>> getStepDetailsByActionName({
+    required int serviceType,
+    required String stepId,
+    required String actionName,
+  }) {
+    return repositoryHandler(() async {
+      final response = await _remoteDataSource.getStepDetailsByActionName(
+        serviceType: serviceType,
+        actionName: actionName,
+        stepId: stepId,
       );
 
       if (response.status == 200 && response.data != null) {

@@ -3,6 +3,7 @@ import 'package:exp_intern_app/core/network/api_endpoints.dart';
 import 'package:injectable/injectable.dart';
 
 import 'interceptors/app_headers_interceptor.dart';
+import 'interceptors/logger_interceptor.dart';
 
 @lazySingleton
 class DioClient {
@@ -17,6 +18,7 @@ class DioClient {
     ),
   ) {
     _dio.interceptors.add(AppHeadersInterceptor());
+    _dio.interceptors.add(NetworkLoggerInterceptor());
     _dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true,requestHeader: true,));
   }
   Future<Response> post(

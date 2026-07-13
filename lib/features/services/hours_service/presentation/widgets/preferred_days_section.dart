@@ -43,12 +43,10 @@ class PreferredDaysSection extends StatelessWidget {
               final dayName = dayModel.dayName ?? '';
               final dayDate = dayModel.date ?? '';
 
-              // 👈 التعديل السحري: بنشوف لو الـ List الحالية جواها تاريخ اليوم ده ولا لأ
               final isSelected = selectedDays.contains(dayDate);
 
               return InkWell(
                 onTap: () {
-                  // 👈 بنباصي التاريخ اللي اتداس عليه والـ Screen هتعمل الـ Validation بتاع الـ Limit
                   onDaySelected(dayDate);
                 },
                 borderRadius: BorderRadius.circular(8),
@@ -63,7 +61,6 @@ class PreferredDaysSection extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // 1. اسم اليوم (Tuesday, Wednesday...)
                       Text(
                         dayName,
                         style: context.textTheme.bodySmall?.copyWith(
@@ -74,7 +71,6 @@ class PreferredDaysSection extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
-                      // 2. التاريخ (30/06/2026)
                       Text(
                         dayDate,
                         style: context.textTheme.labelSmall?.copyWith(

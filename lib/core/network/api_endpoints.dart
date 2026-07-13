@@ -1,10 +1,11 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  static const String baseUrl = 'https://crmtest.massadrhr.com:8006/';
+  static const String baseUrl = 'https://mueen-apitest.azurewebsites.net/';
 
   static const String login = 'Account/Login';
   static const String firstStep = 'Steps/FirstStep';
+  static const String stepDetailsByActionName = 'Steps/StepDetailsByActionName';
   static const String servicesForService = 'Service/ServicesForService';
   static const String savedAddresses =
       'SavedContactLocation/ContactSavedAddress';
@@ -27,4 +28,6 @@ class ApiEndpoints {
       'HourlyPricing/AvailableDaysWithDate';
   static const String hourlyPricing =
       'HourlyPricing/HourlyPricing';
+  static const String hourlyContractSuccess =
+      'HourlyContract/contractSuccessData';
 }

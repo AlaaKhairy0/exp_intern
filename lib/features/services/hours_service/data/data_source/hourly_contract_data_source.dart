@@ -1,5 +1,6 @@
 import 'package:exp_intern_app/features/services/hours_service/data/models/available_day_with_date_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/contract_duration_model.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/hourly_contarct_success_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/shift_hours_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/shifts_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/time_slot_model.dart';
@@ -63,6 +64,10 @@ abstract class HourlyContractDataSource {
   Future<BaseResponseModel<HourlyPricingModel>> getHourlyPricing({
     required String stepId,
     required DynamicHourlyReservationModel requestModel,
+  });
+
+  Future<BaseResponseModel<ContractSuccessModel>> getHourlyContractSuccess({
+    required String stepId,
   });
 }
 
@@ -279,6 +284,22 @@ class HourlyContractDataSourceImpl implements HourlyContractDataSource {
       return BaseResponseModel<HourlyPricingModel>.fromJson(
         response.data,
         (json) => HourlyPricingModel.fromJson(json),
+      );
+    });
+  }
+
+  @override
+  Future<BaseResponseModel<ContractSuccessModel>> getHourlyContractSuccess({
+    required String stepId,
+  }) {
+    return remoteDataSourceHandler(() async {
+      final response = await _dioClient.get(
+        ApiEndpoints.hourlyContractSuccess,
+        queryParameters: {'stepId': stepId},
+      );
+      return BaseResponseModel<ContractSuccessModel>.fromJson(
+        response.data,
+        (json) => ContractSuccessModel.fromJson(json),
       );
     });
   }

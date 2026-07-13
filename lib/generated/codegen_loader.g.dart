@@ -103,6 +103,8 @@ class CodegenLoader extends AssetLoader{
     "back": "رجوع"
   },
   "hourly_service": {
+    "availableServicesTitle": "الخدمات المتاحة",
+    "noServicesAvailable": "لا توجد خدمات متاحة حالياً",
     "designYourPackageTitle": "صمم عرضك",
     "nationalityLabel": "الجنسية",
     "nationalityHint": "اختر الجنسية",
@@ -137,7 +139,15 @@ class CodegenLoader extends AssetLoader{
     "noDataAvailable": "عفوا لا يوجد بيانات حاليا",
     "stepTransitionError": "حدث خطأ أثناء الانتقال للخطوة التالية",
     "generalError": "حدث خطأ ما",
-    "noMatchingPackagesAvailable": "عفوا لا توجد باقات متاحة تطابق اختياراتك حالياً"
+    "noMatchingPackagesAvailable": "عفوا لا توجد باقات متاحة تطابق اختياراتك حالياً",
+    "contractSuccessTitle": "نجاح التعاقد",
+    "contractRegisteredSuccess": "تم تسجيل التعاقد بنجاح",
+    "contractNumberLabel": "رقم العقد",
+    "contractValueLabel": "قيمة العقد {} ريال",
+    "payToActivate": "ادفع {} لتفعيل التعاقد",
+    "backToHome": "العودة للرئيسية",
+    "defaultPaymentNote": "عملية إلغاء العقد تتم بشكل تلقائي.",
+    "errorLoadingContract": "حدث خطأ أثناء تحميل بيانات العقد"
   },
   "weeklyVisitName": "عدد الزيارات الأسبوعية",
   "employeeNumberName": "عدد العاملات",
@@ -146,7 +156,15 @@ class CodegenLoader extends AssetLoader{
   "totalVisitName": "إجمالي الزيارات",
   "resourceGroupName": "الجنسية",
   "currency": "ريال",
-  "finalPrice": "السعر النهائي"
+  "finalPrice": "السعر النهائي",
+  "displayName": "اسم الباقة",
+  "packagePrice": "سعر الباقة",
+  "hoursNumber": "عدد الساعات",
+  "promotionTotalDiscountPercent": "نسبة الخصم الإجمالية",
+  "priceAfterTotalDiscount": "السعر بعد الخصم",
+  "freeVisitsCount": "عدد الزيارات المجانية",
+  "vatRate": "نسبة ضريبة القيمة المضافة",
+  "vatAmount": "قيمة ضريبة القيمة المضافة"
 };
 static const Map<String,dynamic> _en = {
   "auth": {
@@ -237,6 +255,8 @@ static const Map<String,dynamic> _en = {
     "back": "Back"
   },
   "hourly_service": {
+    "availableServicesTitle": "Available Services",
+    "noServicesAvailable": "No services available at the moment",
     "designYourPackageTitle": "Design Your Package",
     "nationalityLabel": "Nationality",
     "nationalityHint": "Select nationality",
@@ -271,7 +291,15 @@ static const Map<String,dynamic> _en = {
     "noDataAvailable": "Sorry, no data available right now",
     "stepTransitionError": "An error occurred while moving to the next step",
     "generalError": "An error occurred",
-    "noMatchingPackagesAvailable": "Sorry, there are no available packages that match your selection currently"
+    "noMatchingPackagesAvailable": "Sorry, there are no available packages that match your selection currently",
+    "contractSuccessTitle": "Contract Success",
+    "contractRegisteredSuccess": "Contract registered successfully",
+    "contractNumberLabel": "Contract Number: ",
+    "contractValueLabel": "Contract Value: {} SAR",
+    "payToActivate": "Pay {} to activate contract",
+    "backToHome": "Back to Home",
+    "defaultPaymentNote": "The contract cancellation process is done automatically.",
+    "errorLoadingContract": "An error occurred while loading contract details"
   },
   "weeklyVisitName": "Weekly Visits",
   "employeeNumberName": "Number of Workers",
@@ -280,7 +308,15 @@ static const Map<String,dynamic> _en = {
   "totalVisitName": "Total Visits",
   "resourceGroupName": "Nationality",
   "currency": "SAR",
-  "finalPrice": "Final Price"
+  "finalPrice": "Final Price",
+  "displayName": "Package Name",
+  "packagePrice": "Package Price",
+  "hoursNumber": "Number of Hours",
+  "promotionTotalDiscountPercent": "Total Discount Percentage",
+  "priceAfterTotalDiscount": "Price After Discount",
+  "freeVisitsCount": "Free Visits Count",
+  "vatRate": "VAT Rate",
+  "vatAmount": "VAT Amount"
 };
 static const Map<String, Map<String,dynamic>> mapLocales = {"ar": _ar, "en": _en};
 }

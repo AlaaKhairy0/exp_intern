@@ -1,7 +1,7 @@
-import 'package:easy_localization/easy_localization.dart'; // 🟢 استيراد الباكج للترجمة
+import 'package:easy_localization/easy_localization.dart';
 import 'package:exp_intern_app/core/utils/build_context_extension.dart';
 import 'package:exp_intern_app/core/widgets/custom_button.dart';
-import 'package:exp_intern_app/generated/locale_keys.g.dart'; // 🟢 استيراد ملف الـ Keys بتاعك
+import 'package:exp_intern_app/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 
 class CustomAlertDialog extends StatelessWidget {

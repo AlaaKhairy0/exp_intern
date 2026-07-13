@@ -12,6 +12,7 @@ import '../../data/models/address_details_model.dart';
 import '../cubit/address_cubit.dart';
 import '../cubit/address_state.dart';
 import '../widgets/address_card.dart';
+import '../../../../core/widgets/loading_overlay.dart';
 
 class SavedAddressesScreen extends StatefulWidget {
   final String? serviceId;
@@ -33,6 +34,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
   @override
   void initState() {
     super.initState();
+    context.read<DynamicStepsCubit>().resetStatus();
     context.read<AddressCubit>().getSavedAddresses(serviceId: widget.serviceId);
   }
 
@@ -40,19 +42,11 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
   Widget build(BuildContext context) {
     return BlocListener<DynamicStepsCubit, DynamicStepsState>(
       listenWhen: (previous, current) =>
-      previous.getStepStatus != current.getStepStatus,
+      previous.getStepStatus != current.getStepStatus &&
+          current.getStepStatus != RequestStatus.loading &&
+          ModalRoute.of(context)?.isCurrent == true,
       listener: (context, state) {
-        if (state.getStepStatus == RequestStatus.loading) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) =>
-            const Center(child: CircularProgressIndicator.adaptive()),
-          );
-        }
-
         if (state.getStepStatus == RequestStatus.error) {
-          Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -64,9 +58,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         }
 
         if (state.getStepStatus == RequestStatus.success) {
-          Navigator.pop(context);
-          context.read<DynamicStepsCubit>().resetStatus();
           if (state.currentStepData?.name != null) {
+            context.read<DynamicStepsCubit>().resetStatus();
             Navigator.pushNamed(
               context,
               state.currentStepData!.name!,
@@ -78,108 +71,119 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           }
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            LocaleKeys.address_chooseAddress.tr(),
-            style: context.textTheme.titleLarge,
-          ),
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {},
-          child: Icon(
-            Icons.add_rounded,
-            color: context.colors.onPrimary,
-            size: 32,
-          ),
-        ),
-        body: SafeArea(
-          child: BlocBuilder<AddressCubit, AddressState>(
-            builder: (context, state) {
-              if (state is AddressLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (state is AddressError) {
-                return Center(
-                  child: Text(
-                    state.message,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.error,
-                    ),
-                  ),
-                );
-              }
+      child: BlocBuilder<DynamicStepsCubit, DynamicStepsState>(
+        buildWhen: (previous, current) => previous.getStepStatus != current.getStepStatus,
+        builder: (context, dynamicStepState) {
+          final isStepLoading = dynamicStepState.getStepStatus == RequestStatus.loading;
 
-              if (state is GetSavedAddressesSuccess) {
-                final List<AddressDetailModel> allAddresses = [];
+          return LoadingOverlay(
+            isLoading: isStepLoading,
+            child: Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  LocaleKeys.address_chooseAddress.tr(),
+                  style: context.textTheme.titleLarge,
+                ),
+              ),
+              floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+              floatingActionButton: FloatingActionButton(
+                onPressed: () {},
+                child: Icon(
+                  Icons.add_rounded,
+                  color: context.colors.onPrimary,
+                  size: 32,
+                ),
+              ),
+              body: SafeArea(
+                child: BlocBuilder<AddressCubit, AddressState>(
+                  builder: (context, state) {
+                    if (state is AddressLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (state is AddressError) {
+                      return Center(
+                        child: Text(
+                          state.message,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                      );
+                    }
 
-                if (state.savedAddresses.mainLocations != null) {
-                  allAddresses.add(state.savedAddresses.mainLocations!);
-                }
-                if (state.savedAddresses.subLocation != null) {
-                  allAddresses.addAll(state.savedAddresses.subLocation!);
-                }
-                if (allAddresses.isEmpty) {
-                  return const Center(
-                    child: Text('لا توجد عناوين محفوظة حالياً'),
-                  );
-                }
+                    if (state is GetSavedAddressesSuccess) {
+                      final List<AddressDetailModel> allAddresses = [];
 
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        LocaleKeys.address_chooseFromPreviousAddresses.tr(),
-                        style: context.textTheme.titleMedium,
-                      ),
-                      context.verticalSpace(20),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: allAddresses.length,
-                        itemBuilder: (context, index) {
-                          final addressItem = allAddresses[index];
+                      if (state.savedAddresses.mainLocations != null) {
+                        allAddresses.add(state.savedAddresses.mainLocations!);
+                      }
+                      if (state.savedAddresses.subLocation != null) {
+                        allAddresses.addAll(state.savedAddresses.subLocation!);
+                      }
+                      if (allAddresses.isEmpty) {
+                        return const Center(
+                          child: Text('لا توجد عناوين محفوظة حالياً'),
+                        );
+                      }
 
-                          return AddressCard(
-                            address: addressItem.displayValue ?? '',
-                            isSelected: selectedIndex == index,
-                            availabilityMessage:
-                            addressItem.availabilityMessage,
-                            isAvailable: addressItem.availableForHourly ?? true,
-                            onTap: () {
-                              setState(() {
-                                selectedIndex = index;
-                              });
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              LocaleKeys.address_chooseFromPreviousAddresses.tr(),
+                              style: context.textTheme.titleMedium,
+                            ),
+                            context.verticalSpace(20),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: allAddresses.length,
+                              itemBuilder: (context, index) {
+                                final addressItem = allAddresses[index];
 
-                              context.read<DynamicStepsCubit>().executeStepAction(
-                                controller: widget.currentStepData.controller ?? '',
-                                action: widget.currentStepData.action ?? '',
-                                httpMethod: widget.currentStepData.httpMethod ?? 'Post',
-                                queryParameters: {
-                                  'selectedLocationId': addressItem.id,
-                                  'hourlyServiceId': widget.serviceId,
-                                  'stepId': widget.currentStepData.stepId,
-                                },
-                              );
-                            },
-                          );
-                        },
-                      ),
-                      context.verticalSpace(80),
-                    ],
-                  ),
-                );
-              }
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
+                                return AddressCard(
+                                  address: addressItem.displayValue ?? '',
+                                  isSelected: selectedIndex == index,
+                                  availabilityMessage: addressItem.availabilityMessage,
+                                  isAvailable: addressItem.availableForHourly ?? true,
+                                  onTap: () {
+                                    if (isStepLoading) return;
+
+                                    setState(() {
+                                      selectedIndex = index;
+                                    });
+
+                                    context.read<DynamicStepsCubit>().executeStepAction(
+                                      controller: widget.currentStepData.controller ?? '',
+                                      action: widget.currentStepData.action ?? '',
+                                      httpMethod: widget.currentStepData.httpMethod ?? 'Post',
+                                      queryParameters: {
+                                        'selectedLocationId': addressItem.id,
+                                        'hourlyServiceId': widget.serviceId,
+                                        'stepId': widget.currentStepData.stepId,
+                                      },
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                            context.verticalSpace(80),
+                          ],
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

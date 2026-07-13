@@ -22,7 +22,6 @@ class DynamicPropertyText extends StatelessWidget {
   Widget build(BuildContext context) {
     String displayString = rawValue.toString();
 
-    // 1. معالجة العملة والتقريب
     if (metadata.type == 'currency' && rawValue is num) {
       if (metadata.round != null) {
         displayString = '${rawValue.toStringAsFixed(metadata.round!)} ${"currency".tr()}';
@@ -31,7 +30,6 @@ class DynamicPropertyText extends StatelessWidget {
       }
     }
 
-    // 2. تطبيق الستيلات ديناميكياً
     TextStyle finalStyle = defaultStyle;
     if (metadata.style != null) {
       finalStyle = finalStyle.copyWith(

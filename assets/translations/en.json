@@ -87,6 +87,8 @@
     "back": "Back"
   },
   "hourly_service": {
+    "availableServicesTitle": "Available Services",
+    "noServicesAvailable": "No services available at the moment",
     "designYourPackageTitle": "Design Your Package",
     "nationalityLabel": "Nationality",
     "nationalityHint": "Select nationality",
@@ -121,7 +123,15 @@
     "noDataAvailable": "Sorry, no data available right now",
     "stepTransitionError": "An error occurred while moving to the next step",
     "generalError": "An error occurred",
-    "noMatchingPackagesAvailable": "Sorry, there are no available packages that match your selection currently"
+    "noMatchingPackagesAvailable": "Sorry, there are no available packages that match your selection currently",
+    "contractSuccessTitle": "Contract Success",
+    "contractRegisteredSuccess": "Contract registered successfully",
+    "contractNumberLabel": "Contract Number: ",
+    "contractValueLabel": "Contract Value: {} SAR",
+    "payToActivate": "Pay {} to activate contract",
+    "backToHome": "Back to Home",
+    "defaultPaymentNote": "The contract cancellation process is done automatically.",
+    "errorLoadingContract": "An error occurred while loading contract details"
   },
   "weeklyVisitName": "Weekly Visits",
   "employeeNumberName": "Number of Workers",
@@ -130,5 +140,13 @@
   "totalVisitName": "Total Visits",
   "resourceGroupName": "Nationality",
   "currency": "SAR",
-  "finalPrice": "Final Price"
+  "finalPrice": "Final Price",
+  "displayName": "Package Name",
+  "packagePrice": "Package Price",
+  "hoursNumber": "Number of Hours",
+  "promotionTotalDiscountPercent": "Total Discount Percentage",
+  "priceAfterTotalDiscount": "Price After Discount",
+  "freeVisitsCount": "Free Visits Count",
+  "vatRate": "VAT Rate",
+  "vatAmount": "VAT Amount"
 }

@@ -1,10 +1,12 @@
 import 'package:exp_intern_app/features/services/hours_service/data/models/available_day_with_date_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/fixed_packages_model.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/hourly_contarct_success_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/num_of_workers.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/shift_hours_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/shifts_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/contract_duration_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/time_slot_model.dart';
+import '../../data/models/dynamic_hourly_reservation_model.dart';
 import '../../data/models/hourly_pricing_model.dart';
 import '../../data/models/num_of_visits.dart';
 import '../../../../../core/base/request_status_enum.dart';
@@ -38,9 +40,18 @@ class HourlyContractState {
   final RequestStatus fixedPackagesStatus;
   final FixedPackagesModel? fixedPackages;
   final List<SelectedPackageModel> filteredPackages;
+  final String? selectedNationality;
+  final int? selectedShift;
+  final int? selectedShiftHour;
+  final TimeSlotModel? selectedTimeSlotModel;
+  final int? selectedContractDuration;
+  final DynamicHourlyReservationModel? packageReservationModel;
 
   final RequestStatus hourlyPricingStatus;
   final HourlyPricingModel? hourlyPricing;
+
+  final RequestStatus hourlyContractSuccessStatus;
+  final ContractSuccessModel? hourlyContractSuccess;
 
   final String? errorMessage;
 
@@ -63,9 +74,17 @@ class HourlyContractState {
     this.availableDaysWithDateList = const [],
     this.fixedPackagesStatus = RequestStatus.initial,
     this.fixedPackages,
+    this.selectedNationality,
+    this.selectedShift,
+    this.selectedShiftHour,
+    this.selectedTimeSlotModel,
+    this.selectedContractDuration,
+    this.packageReservationModel,
     this.filteredPackages = const [],
     this.hourlyPricingStatus = RequestStatus.initial,
     this.hourlyPricing,
+    this.hourlyContractSuccessStatus = RequestStatus.initial,
+    this.hourlyContractSuccess,
     this.errorMessage,
   });
 
@@ -89,9 +108,17 @@ class HourlyContractState {
     RequestStatus? fixedPackagesStatus,
     FixedPackagesModel? fixedPackages,
     List<SelectedPackageModel>? filteredPackages,
+    String? selectedNationality,
+    int? selectedShift,
+    int? selectedShiftHour,
+    TimeSlotModel? selectedTimeSlotModel,
+    int? selectedContractDuration,
+    DynamicHourlyReservationModel? packageReservationModel,
     RequestStatus? hourlyPricingStatus,
     HourlyPricingModel? hourlyPricing,
     String? errorMessage,
+    RequestStatus? hourlyContractSuccessStatus,
+    ContractSuccessModel? hourlyContractSuccess,
   }) {
     return HourlyContractState(
       shiftsStatus: shiftsStatus ?? this.shiftsStatus,
@@ -116,8 +143,21 @@ class HourlyContractState {
       fixedPackagesStatus: fixedPackagesStatus ?? this.fixedPackagesStatus,
       fixedPackages: fixedPackages ?? this.fixedPackages,
       filteredPackages: filteredPackages ?? this.filteredPackages,
+      selectedNationality: selectedNationality ?? this.selectedNationality,
+      selectedShift: selectedShift ?? this.selectedShift,
+      selectedShiftHour: selectedShiftHour ?? this.selectedShiftHour,
+      selectedTimeSlotModel:
+          selectedTimeSlotModel ?? this.selectedTimeSlotModel,
+      selectedContractDuration:
+          selectedContractDuration ?? this.selectedContractDuration,
+      packageReservationModel:
+          packageReservationModel ?? this.packageReservationModel,
       hourlyPricingStatus: hourlyPricingStatus ?? this.hourlyPricingStatus,
       hourlyPricing: hourlyPricing ?? this.hourlyPricing,
+      hourlyContractSuccessStatus:
+          hourlyContractSuccessStatus ?? this.hourlyContractSuccessStatus,
+      hourlyContractSuccess:
+          hourlyContractSuccess ?? this.hourlyContractSuccess,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }

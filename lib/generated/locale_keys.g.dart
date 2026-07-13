@@ -84,6 +84,8 @@ abstract class  LocaleKeys {
   static const dialog_next = 'dialog.next';
   static const dialog_back = 'dialog.back';
   static const dialog = 'dialog';
+  static const hourly_service_availableServicesTitle = 'hourly_service.availableServicesTitle';
+  static const hourly_service_noServicesAvailable = 'hourly_service.noServicesAvailable';
   static const hourly_service_designYourPackageTitle = 'hourly_service.designYourPackageTitle';
   static const hourly_service_nationalityLabel = 'hourly_service.nationalityLabel';
   static const hourly_service_nationalityHint = 'hourly_service.nationalityHint';
@@ -119,6 +121,14 @@ abstract class  LocaleKeys {
   static const hourly_service_stepTransitionError = 'hourly_service.stepTransitionError';
   static const hourly_service_generalError = 'hourly_service.generalError';
   static const hourly_service_noMatchingPackagesAvailable = 'hourly_service.noMatchingPackagesAvailable';
+  static const hourly_service_contractSuccessTitle = 'hourly_service.contractSuccessTitle';
+  static const hourly_service_contractRegisteredSuccess = 'hourly_service.contractRegisteredSuccess';
+  static const hourly_service_contractNumberLabel = 'hourly_service.contractNumberLabel';
+  static const hourly_service_contractValueLabel = 'hourly_service.contractValueLabel';
+  static const hourly_service_payToActivate = 'hourly_service.payToActivate';
+  static const hourly_service_backToHome = 'hourly_service.backToHome';
+  static const hourly_service_defaultPaymentNote = 'hourly_service.defaultPaymentNote';
+  static const hourly_service_errorLoadingContract = 'hourly_service.errorLoadingContract';
   static const hourly_service = 'hourly_service';
   static const weeklyVisitName = 'weeklyVisitName';
   static const employeeNumberName = 'employeeNumberName';
@@ -128,5 +138,13 @@ abstract class  LocaleKeys {
   static const resourceGroupName = 'resourceGroupName';
   static const currency = 'currency';
   static const finalPrice = 'finalPrice';
+  static const displayName = 'displayName';
+  static const packagePrice = 'packagePrice';
+  static const hoursNumber = 'hoursNumber';
+  static const promotionTotalDiscountPercent = 'promotionTotalDiscountPercent';
+  static const priceAfterTotalDiscount = 'priceAfterTotalDiscount';
+  static const freeVisitsCount = 'freeVisitsCount';
+  static const vatRate = 'vatRate';
+  static const vatAmount = 'vatAmount';
 
 }

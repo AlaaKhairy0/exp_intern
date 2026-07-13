@@ -17,6 +17,7 @@ import '../../../../../core/network/error/repo_error_handler.dart';
 import '../../../../../generated/locale_keys.g.dart';
 import '../../domain/repo/hourly_contract_repo.dart';
 import '../models/contract_duration_model.dart';
+import '../models/hourly_contarct_success_model.dart';
 import '../models/num_of_visits.dart';
 
 @LazySingleton(as: HourlyContractRepo)
@@ -214,6 +215,25 @@ class HourlyContractRepoImpl implements HourlyContractRepo {
       final response = await _dataSource.getHourlyPricing(
         stepId: stepId,
         requestModel: requestModel,
+      );
+
+      if (response.status == 200 && response.data != null) {
+        return response.data!;
+      } else {
+        throw ServerException(
+          response.message ?? LocaleKeys.auth_serverError.tr(),
+        );
+      }
+    });
+  }
+
+  @override
+  Future<Either<Failure, ContractSuccessModel>> getHourlyContractSuccess({
+    required String stepId,
+  }) {
+    return repositoryHandler(() async {
+      final response = await _dataSource.getHourlyContractSuccess(
+        stepId: stepId,
       );
 
       if (response.status == 200 && response.data != null) {
