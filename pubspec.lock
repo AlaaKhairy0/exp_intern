@@ -278,6 +278,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.1.1"
+  flutter_hyperpay:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: "fix_hyperpay_wiht_flutter-3.29"
+      resolved-ref: a419f22b4b551409b0753db801b8a5940a4607fc
+      url: "https://github.com/NoorTalaat/FlutterHyperpayPlugin.git"
+    source: git
+    version: "0.0.1"
   flutter_lints:
     dependency: "direct dev"
     description:

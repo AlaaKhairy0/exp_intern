@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:exp_intern_app/core/local_storage/local_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
@@ -17,6 +18,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     AppConfig.currentLang = context.locale;
+    final bool isLoggedIn = LocalStorage.isTokenValid();
+    final String initialRoute =isLoggedIn?RoutesManager.main:RoutesManager.login;
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => instance<DynamicStepsCubit>()),
@@ -24,7 +27,7 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         onGenerateRoute: RoutesManager.router,
-        initialRoute: RoutesManager.login,
+        initialRoute: initialRoute,
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,

@@ -1,0 +1,2 @@
+-keep class com.oppwa.mobile.connect.** { *; }
+-keep class com.google.android.gms.wallet.** { *; }

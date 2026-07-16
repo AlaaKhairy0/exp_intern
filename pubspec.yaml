@@ -47,6 +47,10 @@ dependencies:
   intl: ^0.20.2
   table_calendar: ^3.2.0
   get: ^4.7.3
+  flutter_hyperpay:
+    git:
+      url: "https://github.com/NoorTalaat/FlutterHyperpayPlugin.git"
+      ref: "fix_hyperpay_wiht_flutter-3.29"
 
 dev_dependencies:
   flutter_test:

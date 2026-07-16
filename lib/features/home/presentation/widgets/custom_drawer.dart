@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:exp_intern_app/core/local_storage/local_storage.dart';
 import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/utils/routes_manager.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../generated/locale_keys.g.dart';
@@ -86,7 +88,14 @@ class CustomSideDrawer extends StatelessWidget {
                     DrawerItemTile(
                       title: LocaleKeys.drawer_logout.tr(),
                       textColor: AppColors.error,
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          RoutesManager.login,
+                          (route) => false,
+                        );
+                        LocalStorage.clearAllData();
+                      },
                     ),
                   ],
                 ),

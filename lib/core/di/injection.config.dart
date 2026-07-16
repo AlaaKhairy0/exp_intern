@@ -33,6 +33,11 @@ import '../../features/dynamic_steps/domain/repo/dynamic_steps_repo.dart'
     as _i377;
 import '../../features/dynamic_steps/presentation/cubit/dynamic_steps_cubit.dart'
     as _i389;
+import '../../features/payment/data/data_source/payment_data_source.dart'
+    as _i846;
+import '../../features/payment/data/repo_impl/payment_repo_impl.dart' as _i221;
+import '../../features/payment/domain/repo/payment_repo.dart' as _i50;
+import '../../features/payment/presentation/cubit/payment_cubit.dart' as _i513;
 import '../../features/resource_group/data/data_sources/resource_group_data_source.dart'
     as _i252;
 import '../../features/resource_group/data/repo_impl/resource_group_repo_impl.dart'
@@ -85,6 +90,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i389.DynamicStepsCubit>(
       () => _i389.DynamicStepsCubit(gh<_i377.DynamicStepsRepository>()),
     );
+    gh.lazySingleton<_i846.PaymentDataSource>(
+      () => _i846.PaymentDataSourceImpl(gh<_i667.DioClient>()),
+    );
     gh.lazySingleton<_i252.ResourceGroupDataSource>(
       () => _i252.ResourceGroupDataSourceImpl(gh<_i667.DioClient>()),
     );
@@ -93,6 +101,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i316.AuthRepository>(
       () => _i967.AuthRepositoryImpl(gh<_i319.AuthRemoteDataSource>()),
+    );
+    gh.lazySingleton<_i50.PaymentRepo>(
+      () => _i221.PaymentRepoImpl(gh<_i846.PaymentDataSource>()),
     );
     gh.lazySingleton<_i248.AddressesRepo>(
       () => _i1034.AddressesRepoImpl(gh<_i246.AddressesDataSource>()),
@@ -120,6 +131,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i497.HourlyContractCubit>(
       () => _i497.HourlyContractCubit(gh<_i922.HourlyContractRepo>()),
+    );
+    gh.factory<_i513.PaymentCubit>(
+      () => _i513.PaymentCubit(gh<_i50.PaymentRepo>()),
     );
     return this;
   }

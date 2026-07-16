@@ -1,14 +1,19 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:exp_intern_app/core/base/request_status_enum.dart';
+import 'package:exp_intern_app/core/payment/in_app_payment_const.dart';
 import 'package:exp_intern_app/core/utils/build_context_extension.dart';
 import 'package:exp_intern_app/core/widgets/custom_button.dart';
 import 'package:exp_intern_app/features/dynamic_steps/presentation/cubit/dynamic_steps_cubit.dart';
+import 'package:exp_intern_app/features/payment/presentation/cubit/payment_cubit.dart';
+import 'package:exp_intern_app/features/payment/presentation/cubit/payment_states.dart';
+import 'package:exp_intern_app/features/payment/presentation/widgets/payment_methods_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/utils/routes_manager.dart';
 import '../../../../../generated/locale_keys.g.dart';
 import '../cubit/hourly_contract_cubit.dart';
 import '../cubit/hourly_contract_states.dart';
+import 'package:flutter_hyperpay/flutter_hyperpay.dart';
 
 class HourlyContractSuccessScreen extends StatefulWidget {
   const HourlyContractSuccessScreen({super.key});
@@ -20,6 +25,8 @@ class HourlyContractSuccessScreen extends StatefulWidget {
 
 class _HourlyContractSuccessScreenState
     extends State<HourlyContractSuccessScreen> {
+  int? _selectedPaymentIndex;
+
   @override
   void initState() {
     super.initState();
@@ -41,123 +48,233 @@ class _HourlyContractSuccessScreenState
         ),
         centerTitle: true,
       ),
-      body: SafeArea(
-        child: BlocBuilder<HourlyContractCubit, HourlyContractState>(
-          builder: (context, state) {
-            if (state.hourlyContractSuccessStatus == RequestStatus.loading) {
-              return const Center(child: CircularProgressIndicator.adaptive());
-            }
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<HourlyContractCubit, HourlyContractState>(
+            listenWhen: (previous, current) =>
+                previous.hourlyContractSuccessStatus !=
+                    current.hourlyContractSuccessStatus &&
+                current.hourlyContractSuccessStatus == RequestStatus.success,
+            listener: (context, state) {
+              final successData = state.hourlyContractSuccess;
+              if (successData != null && (successData.canPay ?? false)) {
+                context.read<PaymentCubit>().getShopperResult(
+                  id: successData.id ?? '',
+                  type: PaymentType.HourlyContract,
+                );
+              }
+            },
+          ),
 
-            if (state.hourlyContractSuccessStatus == RequestStatus.error) {
-              return Center(
-                child: Text(
-                  state.errorMessage ?? 'حدث خطأ أثناء تحميل بيانات العقد',
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.colors.error,
+          BlocListener<PaymentCubit, PaymentState>(
+            listenWhen: (previous, current) =>
+                previous.checkOutIdStatus != current.checkOutIdStatus,
+            listener: (context, paymentState) async {
+              if (paymentState.checkOutIdStatus == RequestStatus.success) {
+                await context.read<PaymentCubit>().flutterHyperpay.readyUICards(
+                  readyUI: ReadyUI(
+                    brandName: paymentState
+                        .shopperResult!
+                        .paymentMethods[_selectedPaymentIndex!]
+                        .brandName,
+                    checkoutid: paymentState.checkOutId!,
+                    setStorePaymentDetailsMode: true,
                   ),
-                ),
-              );
-            }
-
-            final successData = state.hourlyContractSuccess;
-            if (successData == null) return const SizedBox.shrink();
-
-            final String contractNumber = successData.contractNo ?? '';
-            final String contractValue = successData.finalPrice ?? '0';
-            final String note =
-                successData.paymentNote ?? 'عملية إلغاء العقد تتم بشكل تلقائي.';
-
-            return Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24.0,
-                vertical: 16.0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Icon(
-                      Icons.check_circle_outline_rounded,
-                      size: context.widthPct(.3),
-                      color: context.colors.primary,
+                );
+              }
+              if (paymentState.checkOutIdStatus == RequestStatus.error) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      paymentState.errorMessage ?? 'فشلت عملية تهيئة الدفع',
                     ),
+                    backgroundColor: context.colors.error,
                   ),
-                  context.verticalSpace(32),
+                );
+              }
+            },
+          ),
+        ],
+        child: SafeArea(
+          child: BlocBuilder<HourlyContractCubit, HourlyContractState>(
+            builder: (context, contractState) {
+              if (contractState.hourlyContractSuccessStatus ==
+                  RequestStatus.loading) {
+                return const Center(
+                  child: CircularProgressIndicator.adaptive(),
+                );
+              }
 
-                  Text(
-                    LocaleKeys.hourly_service_contractRegisteredSuccess.tr(),
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  context.verticalSpace(12),
-
-                  Text(
-                    '${LocaleKeys.hourly_service_contractNumberLabel.tr()} $contractNumber',
-                    textAlign: TextAlign.center,
+              if (contractState.hourlyContractSuccessStatus ==
+                  RequestStatus.error) {
+                return Center(
+                  child: Text(
+                    contractState.errorMessage ??
+                        'حدث خطأ أثناء تحميل بيانات العقد',
                     style: context.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: context.colors.onSurface.withOpacity(0.5),
+                      color: context.colors.error,
                     ),
                   ),
-                  context.verticalSpace(8),
+                );
+              }
 
-                  Text(
-                    LocaleKeys.hourly_service_contractValueLabel.tr(
-                      args: [contractValue],
-                    ),
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: context.colors.onSurface,
-                    ),
-                  ),
+              final successData = contractState.hourlyContractSuccess;
+              if (successData == null) return const SizedBox.shrink();
 
-                  const Spacer(),
+              return BlocBuilder<PaymentCubit, PaymentState>(
+                builder: (context, paymentState) {
+                  final shopperData =
+                      paymentState.shopperResult?.paymentCredentials;
 
-                  CustomButton(
-                    text: LocaleKeys.hourly_service_payToActivate.tr(
-                      args: [contractValue],
-                    ),
-                    onPressed: (successData.canPay ?? true) ? () {} : () {},
-                  ),
-                  context.verticalSpace(12),
+                  final String contractNumber =
+                      shopperData?.sequenceNumber ??
+                      successData.contractNo ??
+                      '';
 
-                  CustomButton(
-                    text: LocaleKeys.hourly_service_backToHome.tr(),
-                    isOutlined: true,
-                    textColor: context.colors.primary,
-                    onPressed: () {
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        RoutesManager.main,
-                        (route) => false,
-                      );
-                    },
-                  ),
-                  context.verticalSpace(24),
+                  final String contractValue = shopperData?.finalPrice != null
+                      ? shopperData!.finalPrice.toString()
+                      : (successData.finalPrice ?? '0');
 
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: context.colors.error.withOpacity(0.05),
-                      borderRadius: BorderRadius.circular(8),
+                  final String note = successData.paymentNote ?? '';
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 16.0,
                     ),
-                    child: Text(
-                      note,
-                      textAlign: TextAlign.center,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: context.colors.error,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: context.widthPct(.3),
+                            color: context.colors.primary,
+                          ),
+                        ),
+                        context.verticalSpace(32),
+
+                        Text(
+                          LocaleKeys.hourly_service_contractRegisteredSuccess
+                              .tr(),
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        context.verticalSpace(12),
+
+                        Text(
+                          '${LocaleKeys.hourly_service_contractNumberLabel.tr()} $contractNumber',
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: context.colors.onSurface.withOpacity(0.5),
+                          ),
+                        ),
+                        context.verticalSpace(8),
+
+                        Text(
+                          LocaleKeys.hourly_service_contractValueLabel.tr(
+                            args: [contractValue],
+                          ),
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: context.colors.onSurface,
+                          ),
+                        ),
+
+                        const Spacer(),
+
+                        if (paymentState.shopperResultStatus ==
+                                RequestStatus.success &&
+                            paymentState.shopperResult != null &&
+                            paymentState
+                                .shopperResult!
+                                .paymentMethods
+                                .isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: PaymentMethodsSelector(
+                              paymentMethods:
+                                  paymentState.shopperResult!.paymentMethods,
+                              selectedIndex: _selectedPaymentIndex ?? -1,
+                              onMethodSelected: (index) {
+                                setState(() {
+                                  _selectedPaymentIndex = index;
+                                });
+                              },
+                            ),
+                          ),
+                        paymentState.checkOutIdStatus == RequestStatus.loading
+                            ? Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            : CustomButton(
+                                text: LocaleKeys.hourly_service_payToActivate
+                                    .tr(args: [contractValue]),
+                                onPressed:
+                                    ((successData.canPay ?? false) &&
+                                        _selectedPaymentIndex != null &&
+                                        _selectedPaymentIndex != -1)
+                                    ? () {
+                                        final selectedMethod = paymentState
+                                            .shopperResult!
+                                            .paymentMethods[_selectedPaymentIndex!]
+                                            .brandName;
+                                        context
+                                            .read<PaymentCubit>()
+                                            .getCheckOutId(
+                                              id: successData.id ?? '',
+                                              type: PaymentType.HourlyContract,
+                                              cardBrand: selectedMethod ?? '',
+                                            );
+                                      }
+                                    : () {},
+                              ),
+                        context.verticalSpace(12),
+
+                        CustomButton(
+                          text: LocaleKeys.hourly_service_backToHome.tr(),
+                          isOutlined: true,
+                          textColor: context.colors.primary,
+                          onPressed: () {
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              RoutesManager.main,
+                              (route) => false,
+                            );
+                          },
+                        ),
+                        context.verticalSpace(24),
+
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: context.colors.error.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            note,
+                            textAlign: TextAlign.center,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: context.colors.error,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                      ],
                     ),
-                  ),
-                  const Spacer(),
-                ],
-              ),
-            );
-          },
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

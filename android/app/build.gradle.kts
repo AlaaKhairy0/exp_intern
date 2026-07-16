@@ -35,10 +35,27 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
 
 flutter {
     source = "../.."
+}
+dependencies {
+    implementation(mapOf("name" to "oppwa.mobile-7.11.0-release", "ext" to "aar"))
+    implementation(mapOf("name" to "ipworks3ds_sdk_9625", "ext" to "aar"))
+    implementation(mapOf("name" to "ipworks3ds_sdk_9625_deploy", "ext" to "aar"))
+    implementation("com.google.android.material:material:1.6.1")
+    implementation("androidx.appcompat:appcompat:1.5.1")
+    implementation("com.google.android.gms:play-services-wallet:19.1.0")
+    implementation("androidx.browser:browser:1.4.0")
+    configurations.all {
+        exclude(group = "", module = "ipworks3ds_sdk_9625_deploy")
+    }
 }

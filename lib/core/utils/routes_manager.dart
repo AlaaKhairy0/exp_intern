@@ -4,6 +4,7 @@ import 'package:exp_intern_app/features/authentication/presentation/screens/logi
 import 'package:exp_intern_app/features/authentication/presentation/screens/register_screen.dart';
 import 'package:exp_intern_app/features/authentication/presentation/screens/reset_password_screen.dart';
 import 'package:exp_intern_app/features/home/presentation/screens/main_screen.dart';
+import 'package:exp_intern_app/features/payment/presentation/cubit/payment_cubit.dart';
 import 'package:exp_intern_app/features/resource_group/presentation/cubit/resource_group_cubit.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/cubit/hourly_contract_cubit.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/screens/hourly_contract_success.dart';
@@ -155,6 +156,7 @@ class RoutesManager {
                   BlocProvider(
                     create: (context) => instance<HourlyContractCubit>(),
                   ),
+                  BlocProvider(create: (context)=> instance<PaymentCubit>()),
                 ],
                 child: HourlyContractSuccessScreen(
                 ),
