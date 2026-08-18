@@ -222,6 +222,7 @@ class _HourlyPackagePromotionScreenState
                     else ...[
                       CouponSection(
                         controller: couponController,
+                        promotionDescription: '',
                         onApplyCoupon: () {
                           if (selectedDates.length == maxAllowedVisits) {
                             _triggerHourlyPricing();

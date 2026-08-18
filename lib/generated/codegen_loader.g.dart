@@ -163,8 +163,25 @@ class CodegenLoader extends AssetLoader{
   "promotionTotalDiscountPercent": "نسبة الخصم الإجمالية",
   "priceAfterTotalDiscount": "السعر بعد الخصم",
   "freeVisitsCount": "عدد الزيارات المجانية",
-  "vatRate": "نسبة ضريبة القيمة المضافة",
-  "vatAmount": "قيمة ضريبة القيمة المضافة"
+  "discount": "الخصم",
+  "packageDisplayName": "اسم الباقة",
+  "finalPriceToPay": "المبلغ الإجمالي للدفع",
+  "packagePriceAfterDiscount": "سعر الباقة بعد الخصم",
+  "vatAmountOfFinalPrice": "قيمة الضريبة على الإجمالي",
+  "professionGroupName": "المهنة",
+  "amountInsurance": "مبلغ التأمين",
+  "deliveryCost": "تكلفة التوصيل",
+  "managementFee": "مصاريف إدارية",
+  "finalPriceBeforeVat": "السعر قبل الضريبة",
+  "vatAmount": "قيمة الضريبة",
+  "packagePriceWithVat": "سعر الباقة مع الضريبة",
+  "discountWithVat": " 'قيمة الخصم مع الضريبة'",
+  "packagePriceAfterDiscountWithVat": "سعر الباقة بعد الخصم مع الضريبة",
+  "vatRate": " 'نسبة الضريبة'",
+  "finalPriceWithVat": "السعر النهائي مع الضريبة",
+  "finalPackagePrice": "إجمالي سعر الباقة",
+  "periodinDaiys": "المدة بالأيام",
+  "advancedAmountAfterVat": "المبلغ المقدم شامل الضريبة"
 };
 static const Map<String,dynamic> _en = {
   "auth": {
@@ -316,7 +333,26 @@ static const Map<String,dynamic> _en = {
   "priceAfterTotalDiscount": "Price After Discount",
   "freeVisitsCount": "Free Visits Count",
   "vatRate": "VAT Rate",
-  "vatAmount": "VAT Amount"
+  "vatAmount": "VAT Amount",
+  "finalPriceBeforeVatEn": "Final Price Before VAT",
+  "vatAmountOfFinalPriceEn": "VAT Amount of Final Price",
+  "discount": "Discount",
+  "packageDisplayName": "Package Name",
+  "finalPriceToPay": "Total Amount to Pay",
+  "packagePriceAfterDiscount": "Package Price After Discount",
+  "vatAmountOfFinalPrice": "VAT on Total",
+  "professionGroupName": "Profession",
+  "amountInsurance": "Insurance Amount",
+  "deliveryCost": "Delivery Cost",
+  "managementFee": "'Management Fee",
+  "finalPriceBeforeVat": "Price Before VAT",
+  "packagePriceWithVat": "Package Price with VAT",
+  "discountWithVat": " 'Discount with VAT'",
+  "packagePriceAfterDiscountWithVat": "Package Price After Discount with VAT",
+  "finalPriceWithVat": "Final Price with VAT",
+  "finalPackagePrice": "Final Package Price",
+  "periodinDaiys": "Period In Daiys",
+  "advancedAmountAfterVat": "Advanced Amount After Vat"
 };
 static const Map<String, Map<String,dynamic>> mapLocales = {"ar": _ar, "en": _en};
 }

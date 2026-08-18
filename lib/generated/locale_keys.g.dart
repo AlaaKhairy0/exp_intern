@@ -144,7 +144,24 @@ abstract class  LocaleKeys {
   static const promotionTotalDiscountPercent = 'promotionTotalDiscountPercent';
   static const priceAfterTotalDiscount = 'priceAfterTotalDiscount';
   static const freeVisitsCount = 'freeVisitsCount';
-  static const vatRate = 'vatRate';
+  static const discount = 'discount';
+  static const packageDisplayName = 'packageDisplayName';
+  static const finalPriceToPay = 'finalPriceToPay';
+  static const packagePriceAfterDiscount = 'packagePriceAfterDiscount';
+  static const vatAmountOfFinalPrice = 'vatAmountOfFinalPrice';
+  static const professionGroupName = 'professionGroupName';
+  static const amountInsurance = 'amountInsurance';
+  static const deliveryCost = 'deliveryCost';
+  static const managementFee = 'managementFee';
+  static const finalPriceBeforeVat = 'finalPriceBeforeVat';
   static const vatAmount = 'vatAmount';
+  static const packagePriceWithVat = 'packagePriceWithVat';
+  static const discountWithVat = 'discountWithVat';
+  static const packagePriceAfterDiscountWithVat = 'packagePriceAfterDiscountWithVat';
+  static const vatRate = 'vatRate';
+  static const finalPriceWithVat = 'finalPriceWithVat';
+  static const finalPackagePrice = 'finalPackagePrice';
+  static const periodinDaiys = 'periodinDaiys';
+  static const advancedAmountAfterVat = 'advancedAmountAfterVat';
 
 }

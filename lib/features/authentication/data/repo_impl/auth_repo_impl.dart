@@ -1,9 +1,7 @@
-import 'package:dartz/dartz.dart';
+import 'dart:convert';
 import 'package:injectable/injectable.dart';
-import '../../../../core/local_storage/local_storage.dart';
-import '../../../../core/network/error/exception.dart';
-import '../../../../core/network/error/failure.dart';
-import '../../../../core/network/error/repo_error_handler.dart';
+import '../../../../core/helper/local_store.dart';
+import '../../../../core/utility/local_storge_key.dart';
 import '../../domain/repo/auth_repo.dart';
 import '../data_source/auth_data_source.dart';
 import '../models/login_response_model.dart';
@@ -15,35 +13,33 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<Either<Failure, UserData>> login({
+  Future<UserData?> login({
     required String userName,
     required String password,
     bool? rememberMe,
   }) async {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.login(
-        userName: userName,
-        password: password,
-        rememberMe: rememberMe,
+    final userData = await _remoteDataSource.login(
+      userName: userName,
+      password: password,
+      rememberMe: rememberMe,
+    );
+
+    if (userData != null) {
+      await storeUserDataAndToken(userData: userData);
+    }
+
+    return userData;
+  }
+
+  Future<void> storeUserDataAndToken({required UserData userData}) async {
+    if (userData.token != null) {
+      await AppLocalStore.setString(LocalStoreNames.appToken, userData.token!);
+    }
+    if (userData.user != null) {
+      await AppLocalStore.setString(
+        LocalStoreNames.userData,
+        json.encode(userData.user?.toJson()),
       );
-
-      if (response.status == 200 && response.data != null) {
-        final UserData userData = response.data!;
-        final String token = userData.token ?? '';
-        final String crmUserId = userData.user?.crmUserId ?? '';
-
-        if (token.isNotEmpty) {
-          LocalStorage.saveToken(token);
-        }
-        if (crmUserId.isNotEmpty) {
-          LocalStorage.saveCrmUserId(crmUserId);
-        }
-        return userData;
-      } else {
-        throw ServerException(
-          response.message ?? 'فشل تسجيل الدخول، يرجى المحاولة لاحقاً',
-        );
-      }
-    });
+    }
   }
 }

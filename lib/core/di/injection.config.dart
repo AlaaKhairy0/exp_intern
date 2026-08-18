@@ -25,6 +25,7 @@ import '../../features/authentication/data/repo_impl/auth_repo_impl.dart'
 import '../../features/authentication/domain/repo/auth_repo.dart' as _i316;
 import '../../features/authentication/presentation/cubit/auth_cubit.dart'
     as _i678;
+import '../../features/dynamic_steps/cubit/dynamic_step_cubit.dart' as _i398;
 import '../../features/dynamic_steps/data/data_source/dynamic_steps_data_source.dart'
     as _i1014;
 import '../../features/dynamic_steps/data/repo_impl/dynamic_steps_repo_impl.dart'
@@ -59,9 +60,14 @@ import '../../features/services/hours_service/domain/repo/hourly_contract_repo.d
     as _i922;
 import '../../features/services/hours_service/presentation/cubit/hourly_contract_cubit.dart'
     as _i497;
+import '../../features/services/individual_service/data/data_source/individual_service_data_source.dart'
+    as _i227;
+import '../../features/services/individual_service/data/repo_impl/individual_contract_repo_impl.dart'
+    as _i613;
+import '../../features/services/individual_service/domain/repo/individual_contract_repo.dart'
+    as _i122;
 import '../../features/services/presentation/cubit/services_cubit.dart'
     as _i416;
-import '../network/dio_client.dart' as _i667;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -70,19 +76,6 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
-    gh.lazySingleton<_i667.DioClient>(() => _i667.DioClient());
-    gh.lazySingleton<_i740.HourlyContractDataSource>(
-      () => _i740.HourlyContractDataSourceImpl(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i184.ServicesDataSource>(
-      () => _i184.ServicesDataSourceImpl(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i1014.DynamicStepsDataSource>(
-      () => _i1014.DynamicStepsDataSourceImpl(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i319.AuthRemoteDataSource>(
-      () => _i319.AuthRemoteDataSourceImpl(gh<_i667.DioClient>()),
-    );
     gh.lazySingleton<_i377.DynamicStepsRepository>(
       () =>
           _i491.DynamicStepsRepositoryImpl(gh<_i1014.DynamicStepsDataSource>()),
@@ -90,20 +83,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i389.DynamicStepsCubit>(
       () => _i389.DynamicStepsCubit(gh<_i377.DynamicStepsRepository>()),
     );
-    gh.lazySingleton<_i846.PaymentDataSource>(
-      () => _i846.PaymentDataSourceImpl(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i252.ResourceGroupDataSource>(
-      () => _i252.ResourceGroupDataSourceImpl(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i246.AddressesDataSource>(
-      () => _i246.AddressesDataSourceImpl(gh<_i667.DioClient>()),
-    );
     gh.lazySingleton<_i316.AuthRepository>(
       () => _i967.AuthRepositoryImpl(gh<_i319.AuthRemoteDataSource>()),
     );
     gh.lazySingleton<_i50.PaymentRepo>(
       () => _i221.PaymentRepoImpl(gh<_i846.PaymentDataSource>()),
+    );
+    gh.lazySingleton<_i122.IndividualContractRepo>(
+      () => _i613.IndividualContractRepoImpl(
+        gh<_i227.IndividualContractDataSource>(),
+      ),
     );
     gh.lazySingleton<_i248.AddressesRepo>(
       () => _i1034.AddressesRepoImpl(gh<_i246.AddressesDataSource>()),
@@ -128,6 +117,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i964.ResourceGroupCubit>(
       () => _i964.ResourceGroupCubit(gh<_i74.ResourceGroupRepo>()),
+    );
+    gh.factory<_i398.DynamicStepCubit>(
+      () => _i398.DynamicStepCubit(gh<_i122.IndividualContractRepo>()),
     );
     gh.factory<_i497.HourlyContractCubit>(
       () => _i497.HourlyContractCubit(gh<_i922.HourlyContractRepo>()),

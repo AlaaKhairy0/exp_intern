@@ -1,5 +1,6 @@
-import 'package:exp_intern_app/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/utility/app_theme.dart';
 
 class AppLogo extends StatelessWidget {
 
@@ -14,7 +15,7 @@ class AppLogo extends StatelessWidget {
       style: TextStyle(
         fontSize: 32,
         fontWeight: FontWeight.bold,
-        color: AppColors.primaryLight,
+        color: AppColors.black,
       ),
     );
   }
