@@ -68,6 +68,7 @@ import '../../features/services/individual_service/domain/repo/individual_contra
     as _i122;
 import '../../features/services/presentation/cubit/services_cubit.dart'
     as _i416;
+import '../network/dio_client.dart' as _i667;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -76,12 +77,37 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    gh.lazySingleton<_i667.DioClient>(() => _i667.DioClient());
+    gh.lazySingleton<_i227.IndividualContractDataSource>(
+      () => _i227.IndividualContractDataSourceImpl(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i740.HourlyContractDataSource>(
+      () => _i740.HourlyContractDataSourceImpl(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i184.ServicesDataSource>(
+      () => _i184.ServicesDataSourceImpl(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i1014.DynamicStepsDataSource>(
+      () => _i1014.DynamicStepsDataSourceImpl(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i319.AuthRemoteDataSource>(
+      () => _i319.AuthRemoteDataSourceImpl(gh<_i667.DioClient>()),
+    );
     gh.lazySingleton<_i377.DynamicStepsRepository>(
       () =>
           _i491.DynamicStepsRepositoryImpl(gh<_i1014.DynamicStepsDataSource>()),
     );
     gh.factory<_i389.DynamicStepsCubit>(
       () => _i389.DynamicStepsCubit(gh<_i377.DynamicStepsRepository>()),
+    );
+    gh.lazySingleton<_i846.PaymentDataSource>(
+      () => _i846.PaymentDataSourceImpl(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i252.ResourceGroupDataSource>(
+      () => _i252.ResourceGroupDataSourceImpl(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i246.AddressesDataSource>(
+      () => _i246.AddressesDataSourceImpl(gh<_i667.DioClient>()),
     );
     gh.lazySingleton<_i316.AuthRepository>(
       () => _i967.AuthRepositoryImpl(gh<_i319.AuthRemoteDataSource>()),

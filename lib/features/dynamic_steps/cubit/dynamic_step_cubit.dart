@@ -1,13 +1,13 @@
-import 'package:exp_intern_app/core/utility/enums.dart';
 import 'package:exp_intern_app/features/dynamic_steps/controller/dynamic_steps.dart';
 import 'package:exp_intern_app/features/dynamic_steps/model/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../core/components/alert/custom_alert_child.dart';
+import '../../../core/constants/services_types.dart';
 import '../../../core/cubits/generic_cubit/generic_cubit.dart';
 import '../../../core/cubits/loading_cubit/loading_cubit.dart';
+import '../../../core/widgets/custom_alert_child.dart';
 import '../../services/hours_service/data/models/selected_package_model.dart';
 import '../../services/individual_service/data/models/ways_to_choose_emp.dart';
 import '../../services/individual_service/data/models/select_package_post.dart';
@@ -74,7 +74,7 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
   savedAddressLocation({String? selectedLocationId}) async {
     loading.show;
     ActionStep? result;
-    if (serviceType == ServiceType.hourlyServiceType) {
+    if (serviceType == ServicesTypes.hoursService.toString()) {
       // result = await HourlyContractController.savedAddressLocationAction(
       //   stepId: firstStep.stepId,
       //   savedAddressLocation: selectedLocationId,
@@ -283,14 +283,14 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
     ) {
       final response = await _individualContractRepo.createContractAction();
       response.fold((l) => result = null, (r) => result = r);
-    } else if (serviceType == ServiceType.hourlyServiceType) {
+    } else if (serviceType == ServicesTypes.hoursService.toString()) {
       // result = await HourlyContractController.createContractAction(
       //   stepId: firstStep.stepId!,
       // );
     }
     loading.hide;
     if (result != null) {
-      if (serviceType == ServiceType.individualServiceType
+      if (serviceType == ServicesTypes.individualService.toString()
       // ||
       // serviceType == ServiceType.offerServiceType
       ) {

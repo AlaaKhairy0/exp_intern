@@ -19,7 +19,7 @@ class ChooseWorkerItem extends StatelessWidget {
       decoration: BoxDecoration(
           color: isSelectItem ? context.colors.primary.withOpacity(.32) : context.colors.tertiary.withOpacity(.4) ,
           borderRadius: BorderRadius.circular(16)),
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 24),
+      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,

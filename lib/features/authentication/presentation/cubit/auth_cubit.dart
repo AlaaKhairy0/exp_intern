@@ -15,17 +15,14 @@ class AuthCubit extends Cubit<AuthState> {
     bool? rememberMe,
   }) async {
     emit(AuthLoading());
-
-    final userData = await _authRepository.login(
+    final result = await _authRepository.login(
       userName: email,
       password: password,
       rememberMe: rememberMe,
     );
-
-    if (userData != null) {
-      emit(AuthSuccess(userData));
-    } else {
-      emit(AuthInitial());
-    }
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (loginResponse) => emit(AuthSuccess(loginResponse)),
+    );
   }
 }
