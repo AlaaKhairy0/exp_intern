@@ -27,20 +27,16 @@ class ApiEndpoints {
   static const String fixedPackages = 'HourlyContract/FixedPackage';
   static const String availableDaysWithDate =
       'HourlyPricing/AvailableDaysWithDate';
-  static const String hourlyPricing =
-      'HourlyPricing/HourlyPricing';
+  static const String hourlyPricing = 'HourlyPricing/HourlyPricing';
   static const String hourlyContractSuccess =
       'HourlyContract/contractSuccessData';
-  static const String shopperResult =
-      'Payment/ShopperResult';
-  static const String checkOutId =
-      'Payment/CheckOutId';
+  static const String shopperResult = 'Payment/ShopperResult';
+  static const String checkOutId = 'Payment/CheckOutId';
   static const String availableProfessions =
       'ProfessionGroups/AvailableProfessions';
   static const String indiviAvailableResourceGroups =
       'IndividualContractRequest/AvailableResourceGroups';
-  static const String indiviPricing =
-      'IndividualContractRequest/Pricing';
+  static const String indiviPricing = 'IndividualContractRequest/Pricing';
   static const String waysToChooseEmp =
       'IndividualContractRequest/WaysToChooseEmp';
   static const String availableEmployees =
@@ -51,4 +47,14 @@ class ApiEndpoints {
       'IndividualContractRequest/EmployeeSkillFilter';
   static const String indiviFilteredEmployees =
       'IndividualContractRequest/FilterEmployees';
+  static const String activeCities = 'City/ActiveCities';
+  static const String cityDistricts = 'City/CityDistricts';
+  static const String housingTypes = 'ContactAddress/HousingTypes';
+  static const String housingFloors = 'ContactAddress/HousingFloors';
+  static const String checkCityAvailability =
+      'City/CheckCityAvailabilityForService';
+  static const String checkDistrictAvailability =
+      'City/CheckDistrictAvailabilityForService';
+  static const String getPolygonPath =
+      'City/GetPolygonPath';
 }

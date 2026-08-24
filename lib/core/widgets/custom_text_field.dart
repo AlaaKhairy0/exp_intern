@@ -14,6 +14,7 @@ class CustomTextField extends StatefulWidget {
   final Widget? suffixIcon;
   final bool alwaysFloatLabel;
   final TextStyle? labelStyle;
+  final int maxLines;
 
   const CustomTextField({
     super.key,
@@ -28,6 +29,7 @@ class CustomTextField extends StatefulWidget {
     this.suffixIcon,
     this.alwaysFloatLabel = false,
     this.labelStyle,
+    this.maxLines = 1,
   });
 
   @override
@@ -43,6 +45,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: TextFormField(
         controller: widget.controller,
+        maxLines: widget.isPassword ? 1 : widget.maxLines,
         obscureText: widget.isPassword ? _obscureText : false,
         keyboardType: widget.keyboardType,
         focusNode: widget.focusNode,

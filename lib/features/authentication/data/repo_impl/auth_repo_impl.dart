@@ -29,14 +29,18 @@ class AuthRepositoryImpl implements AuthRepository {
 
       if (response.status == 200 && response.data != null) {
         final UserData userData = response.data!;
-        final String token = userData.token ?? '';
+
+        final TokenModel? tokenModel = userData.token;
         final String crmUserId = userData.user?.crmUserId ?? '';
-        if (token.isNotEmpty) {
-          LocalStorage.saveToken(token);
+
+        if (tokenModel != null) {
+          LocalStorage.saveToken(tokenModel);
         }
+
         if (crmUserId.isNotEmpty) {
           LocalStorage.saveCrmUserId(crmUserId);
         }
+
         return userData;
       } else {
         throw ServerException(

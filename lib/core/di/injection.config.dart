@@ -144,14 +144,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i964.ResourceGroupCubit>(
       () => _i964.ResourceGroupCubit(gh<_i74.ResourceGroupRepo>()),
     );
-    gh.factory<_i398.DynamicStepCubit>(
-      () => _i398.DynamicStepCubit(gh<_i122.IndividualContractRepo>()),
-    );
     gh.factory<_i497.HourlyContractCubit>(
       () => _i497.HourlyContractCubit(gh<_i922.HourlyContractRepo>()),
     );
     gh.factory<_i513.PaymentCubit>(
       () => _i513.PaymentCubit(gh<_i50.PaymentRepo>()),
+    );
+    gh.factory<_i398.DynamicStepCubit>(
+      () => _i398.DynamicStepCubit(
+        gh<_i122.IndividualContractRepo>(),
+        gh<_i248.AddressesRepo>(),
+      ),
     );
     return this;
   }

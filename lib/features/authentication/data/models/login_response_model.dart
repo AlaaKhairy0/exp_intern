@@ -1,13 +1,13 @@
 class UserData {
   final UserModel? user;
-  final String? token;
+  final TokenModel? token;
 
   UserData({this.user, this.token});
 
   factory UserData.fromJson(Map<String, dynamic> json) {
     return UserData(
       user: json['user'] != null ? UserModel.fromJson(json['user']) : null,
-      token: json['token'],
+      token: json['token'] != null ? TokenModel.fromJson(json['token']) : null,
     );
   }
 }
@@ -108,6 +108,38 @@ class UserModel {
       'ownerId': ownerId,
       'owner': owner,
       'securityStamp': securityStamp,
+    };
+  }
+}
+
+class TokenModel {
+  final String? accessToken;
+  final String? tokenType;
+  final int? expiresIn;
+  final String? roles;
+
+  TokenModel({
+    this.accessToken,
+    this.tokenType,
+    this.expiresIn,
+    this.roles,
+  });
+
+  factory TokenModel.fromJson(Map<String, dynamic> json) {
+    return TokenModel(
+      accessToken: json['access_token'] as String?,
+      tokenType: json['token_type'] as String?,
+      expiresIn: json['expires_in'] as int?,
+      roles: json['roles'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'access_token': accessToken,
+      'token_type': tokenType,
+      'expires_in': expiresIn,
+      'roles': roles,
     };
   }
 }

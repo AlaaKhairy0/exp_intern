@@ -1,3 +1,4 @@
+import 'package:exp_intern_app/features/address/data/models/saved_address_post.dart';
 import 'package:exp_intern_app/features/address/presentation/cubit/address_cubit.dart';
 import 'package:exp_intern_app/features/authentication/presentation/screens/forgot_password_screen.dart';
 import 'package:exp_intern_app/features/authentication/presentation/screens/login_screen.dart';
@@ -19,6 +20,8 @@ import 'package:exp_intern_app/features/services/presentation/screens/services_s
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../features/address/presentation/screens/add_new_address_first_step/add_new_address_first_step_screen.dart';
+import '../../features/address/presentation/screens/add_new_address_second_step/add_new_address_second_step_screen.dart';
 import '../../features/address/presentation/screens/saved_addresses_screen.dart';
 import '../../features/authentication/presentation/cubit/auth_cubit.dart';
 import '../../features/dynamic_steps/data/models/dynamic_step_model.dart';
@@ -41,6 +44,7 @@ class RoutesManager {
   static const String servicesForService = '/servicesForService';
   static const String savedAddresses = 'SavedAddresses';
   static const String addNewAddressLocation = 'AddNewAddressLocation';
+  static const String addNewAddressMap = 'AddNewAddressMap';
   static const String fixedPackages = 'FixedPackage';
   static const String designYourPackage = 'HourlySelectPackage';
   static const String hourlyPackagePromotion = 'HourlyPackagePromotion';
@@ -194,10 +198,19 @@ class RoutesManager {
         return MaterialPageRoute(
           builder: (context) => IndividualContractSuccessScreen(),
         );
+      case addNewAddressLocation:
+        return MaterialPageRoute(
+          builder: (context) => SavedAddressAddStepOneScreen(),
+        );
       case indiviFilteredEmployees:
         final filter = settings.arguments as IndivEmployeeFilter;
         return MaterialPageRoute(
           builder: (context) => FilteredEmployeesScreen(filter: filter),
+        );
+        case addNewAddressMap:
+        final newAddress = settings.arguments as SaveAddressPost;
+        return MaterialPageRoute(
+          builder: (context) => SavedAddressAddStepTwoScreen(newAddress: newAddress),
         );
       case payment:
         final requestId = settings.arguments as String;

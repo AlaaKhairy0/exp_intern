@@ -1,3 +1,4 @@
+import 'package:exp_intern_app/features/address/domain/repo/addresses_repo.dart';
 import 'package:exp_intern_app/features/dynamic_steps/controller/dynamic_steps.dart';
 import 'package:exp_intern_app/features/dynamic_steps/model/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +9,9 @@ import '../../../core/constants/services_types.dart';
 import '../../../core/cubits/generic_cubit/generic_cubit.dart';
 import '../../../core/cubits/loading_cubit/loading_cubit.dart';
 import '../../../core/widgets/custom_alert_child.dart';
+import '../../../core/widgets/custom_alert_message.dart';
+import '../../../core/widgets/request_item.dart' hide customAlertChild;
+import '../../address/data/models/saved_address_post.dart';
 import '../../services/hours_service/data/models/selected_package_model.dart';
 import '../../services/individual_service/data/models/ways_to_choose_emp.dart';
 import '../../services/individual_service/data/models/select_package_post.dart';
@@ -20,8 +24,9 @@ part 'dynamic_step_state.dart';
 @injectable
 class DynamicStepCubit extends Cubit<DynamicStepState> {
   final IndividualContractRepo _individualContractRepo;
+  final AddressesRepo _addressesRepo;
 
-  DynamicStepCubit(this._individualContractRepo) : super(DynamicStepInitial());
+  DynamicStepCubit(this._individualContractRepo,this._addressesRepo) : super(DynamicStepInitial());
   final Loading loading = Loading();
   StepDetailsVm firstStep = StepDetailsVm();
   ActionStep actionStep = ActionStep();
@@ -93,52 +98,54 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
     }
   }
 
-  // addAddress({SaveAddressPost? saveAddressPost, String? cityId}) async {
-  //   loading.show;
-  //   if (serviceType == ServiceType.offerServiceType ||
-  //       serviceType == ServiceType.individualServiceType ||
-  //       serviceType == ServiceType.hourlyServiceType) {
-  //     String? serviceId = hourlyGlobalData.serviceId;
-  //     var result =
-  //         serviceType == ServiceType.hourlyServiceType
-  //             ? await HourlyContractController.addNewSavedAddressAction(
-  //               saveAddressPost: saveAddressPost,
-  //               serviceId: serviceId,
-  //               stepId: firstStep.stepId,
-  //             )
-  //             : await IndividualContractRequestController.addNewSavedAddressAction(
-  //               saveAddressPost: saveAddressPost,
-  //               stepId: firstStep.stepId,
-  //             );
-  //     loading.hide;
-  //     if (result != null) {
-  //       checkResultAction(stepDetails: result.stepDetailsVm!);
-  //     }
-  //   } else {
-  //     var result = await ContactAddressController.addNewSavedAddressFromProfile(
-  //       saveAddressPost: saveAddressPost,
-  //     );
-  //
-  //     loading.hide;
-  //     if (result != null) {
-  //       loading.show;
-  //       await BlocProvider.of<SavedAddressCubit>(
-  //         Get.context!,
-  //       ).getSavedAddressAddSuccess();
-  //       loading.hide;
-  //       await customAlertMessage(
-  //         txt: result,
-  //         alertType: AlertType.success.tr,
-  //         onClick: () {
-  //           goBack();
-  //         },
-  //       );
-  //       goBack();
-  //       goBack();
-  //     }
-  //   }
-  // }
+  addAddress({SaveAddressPost? saveAddressPost, String? cityId}) async {
+    loading.show;
+    if (
+    // serviceType == ServiceType.offerServiceType ||
+    serviceType == ServicesTypes.individualService.toString() ||
+        serviceType == ServicesTypes.hoursService.toString()) {
+      // String? serviceId = hourlyGlobalData.serviceId;
+      ActionStep? result;
+      var response =
+      // serviceType == ServicesTypes.hoursService.toString()
+      //     ? await HourlyContractController.addNewSavedAddressAction(
+      //       saveAddressPost: saveAddressPost,
+      //       serviceId: serviceId,
+      //       stepId: firstStep.stepId,
+      //     )
+      //     :
+      await _addressesRepo.addNewAddress(
+        newAddress: saveAddressPost!,
+      );
+      response.fold((l) => result = null, (r) => result = r);
+      loading.hide;
+      if (result != null) {
+        checkResultAction(stepDetails: result!.stepDetailsVm!);
+      }
+    } else {
+      // var result = await ContactAddressController.addNewSavedAddressFromProfile(
+      //   saveAddressPost: saveAddressPost,
+      // );
 
+      // loading.hide;
+      // if (result != null) {
+      //   loading.show;
+      //   await BlocProvider.of<SavedAddressCubit>(
+      //     Get.context!,
+      //   ).getSavedAddressAddSuccess();
+      //   loading.hide;
+      //   await customAlertMessage(
+      //     txt: result,
+      //     alertType: AlertType.success.tr,
+      //     onClick: () {
+      //       goBack();
+      //     },
+      //   );
+      //   goBack();
+      //   goBack();
+      // }
+    }
+  }
   selectProfession({required String professionGroupId}) async {
     loading.show;
 

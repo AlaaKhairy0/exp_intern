@@ -4,6 +4,7 @@ import 'package:exp_intern_app/features/services/individual_service/presentation
 import 'package:exp_intern_app/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart' hide ContextExtensionss , Trans;
 import '../../../../../../core/theme/app_colors.dart';
 import '../../../../../../core/widgets/loader_custom.dart';
 import '../../../../../address/data/models/address_details_model.dart';
@@ -50,10 +51,17 @@ class _SavedAddressesScreen2State extends State<SavedAddressesScreen2> {
               FloatingActionButtonLocation.centerFloat,
           floatingActionButton: FloatingActionButton(
             onPressed: () {
-              // dynamicStepCubit.getAlternativeStep(
-              //   actionName: dynamicStepCubit.actionStep.stepDetailsVm?.name,
-              //   serviceType: dynamicStepCubit.serviceType,
-              // );
+              BlocProvider.of<DynamicStepCubit>(
+                  Get.context!,
+                  listen: false)
+
+                  .getAlternativeStep(
+                  actionName: BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false).actionStep.stepDetailsVm!.name,
+                  serviceType: BlocProvider.of<
+                      DynamicStepCubit>(
+                      Get.context!,
+                      listen: false)
+                      .serviceType);
             },
             child: Icon(
               Icons.add_rounded,
