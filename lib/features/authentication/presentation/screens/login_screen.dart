@@ -1,16 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/utils/routes_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart' hide ContextExtensionss;
-
-import '../../../../core/components/button/button.dart';
-import '../../../../core/components/text_filed/text_filed_custom.dart';
-import '../../../../core/helper/build_context_extension.dart';
-import '../../../../core/helper/lang.dart';
-import '../../../../core/helper/validation_form.dart';
-import '../../../../core/routes/routes.dart';
-import '../../../../core/utility/app_setting.dart';
-import '../../../../core/utility/app_theme.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../generated/locale_keys.g.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -38,21 +35,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool isArabic = context.locale.languageCode == 'ar';
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
-          goToWithRemoveRoute(screenNames: ScreenNames.main);
+          Navigator.pushReplacementNamed(context, RoutesManager.main);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(LocaleKeys.auth_successfulLogin.tr),
-              backgroundColor: AppColors.mainColor,
+              content: Text(LocaleKeys.auth_successfulLogin.tr()),
+              backgroundColor: AppColors.success,
             ),
           );
         } else if (state is AuthError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.message),
-              backgroundColor: AppColors.red,
+              backgroundColor: AppColors.error,
             ),
           );
         }
@@ -60,61 +58,62 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Form(
               key: formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SizedBox(height: 40.h),
+                  context.verticalSpace(40),
                   const AppLogo(),
-                  SizedBox(height: 24.h),
+                  context.verticalSpace(24),
                   Text(
-                    LocaleKeys.auth_loginTitle.tr,
+                    LocaleKeys.auth_loginTitle.tr(),
                     style: context.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 4.h),
+                  context.verticalSpace(4),
                   Text(
-                    LocaleKeys.auth_loginSubtitle.tr,
+                    LocaleKeys.auth_loginSubtitle.tr(),
                     style: context.textTheme.labelLarge?.copyWith(
                       color: context.colors.tertiary,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 36.h),
+                  context.verticalSpace(36),
                   CustomTextField(
+                    label: LocaleKeys.auth_phoneLabel.tr(),
+                    keyboardType: TextInputType.phone,
                     controller: phoneController,
-                    labelText: LocaleKeys.auth_phoneLabel.tr,
-                    hintText: LocaleKeys.auth_phoneLabel.tr,
-                    inputType: TextInputType.phone,
-                    textFieldVaidType: TextFieldValidatorType.PhoneNumber,
+                    validator: Validators.validatePhone,
                   ),
-                  SizedBox(height: 16.h),
+
                   CustomTextField(
+                    label: LocaleKeys.auth_passwordLabel.tr(),
+                    isPassword: true,
                     controller: passwordController,
-                    labelText: LocaleKeys.auth_passwordLabel.tr,
-                    hintText: LocaleKeys.auth_passwordLabel.tr,
-                    inputType: TextInputType.visiblePassword,
-                    obscureText: true,
-                    textFieldVaidType: TextFieldValidatorType.Password,
+                    validator: Validators.validatePassword,
                   ),
-                  SizedBox(height: 12.h),
+                  context.verticalSpace(4),
                   Row(
+                    spacing: 4,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        LocaleKeys.auth_forgotPasswordQuestion.tr,
+                        LocaleKeys.auth_forgotPasswordQuestion.tr(),
                         style: context.textTheme.labelLarge,
                       ),
-                      SizedBox(width: 4.w),
+
                       GestureDetector(
                         onTap: () {
-                          goToScreen(screenNames: ScreenNames.forgotPassword);
+                          Navigator.pushNamed(
+                            context,
+                            RoutesManager.forgotPassword,
+                          );
                         },
                         child: Text(
-                          LocaleKeys.auth_resetPassword.tr,
+                          LocaleKeys.auth_resetPassword.tr(),
                           style: context.textTheme.labelLarge?.copyWith(
                             color: context.colors.secondary,
                             fontWeight: FontWeight.bold,
@@ -123,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 36.h),
+                  context.verticalSpace(36),
                   BlocBuilder<AuthCubit, AuthState>(
                     builder: (context, state) {
                       if (state is AuthLoading) {
@@ -131,7 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       }
 
                       return CustomButton(
-                        text: LocaleKeys.auth_loginButton.tr,
+                        text: LocaleKeys.auth_loginButton.tr(),
                         onPressed: () {
                           if (!formKey.currentState!.validate()) {
                             return;
@@ -145,23 +144,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       );
                     },
                   ),
-                  SizedBox(height: 40.h),
+                  context.verticalSpace(40),
                   Wrap(
-                    spacing: 4.w,
+                    spacing: 4,
                     alignment: WrapAlignment.center,
                     children: [
                       Text(
-                        LocaleKeys.auth_doNotHaveAccount.tr,
+                        LocaleKeys.auth_doNotHaveAccount.tr(),
                         style: context.textTheme.labelLarge,
                       ),
                       GestureDetector(
                         onTap: () {
-                          goToScreenpopAndPushNamed(
-                            screenNames: ScreenNames.register,
+                          Navigator.pushReplacementNamed(
+                            context,
+                            RoutesManager.register,
                           );
                         },
                         child: Text(
-                          LocaleKeys.auth_createNewAccount.tr,
+                          LocaleKeys.auth_createNewAccount.tr(),
                           style: context.textTheme.labelLarge?.copyWith(
                             color: context.colors.secondary,
                             fontWeight: FontWeight.bold,
@@ -170,37 +170,52 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 24.h),
+
+                  context.verticalSpace(24),
+
                   GestureDetector(
                     onTap: () {
-                      goToWithRemoveRoute(screenNames: ScreenNames.main);
+                      Navigator.pushReplacementNamed(
+                        context,
+
+                        RoutesManager.main,
+                      );
                     },
+
                     child: Text(
-                      LocaleKeys.auth_skipNow.tr,
+                      LocaleKeys.auth_skipNow.tr(),
+
                       style: context.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                  SizedBox(height: 16.h),
+                  context.verticalSpace(16),
                   Padding(
-                    padding: EdgeInsets.only(bottom: 24.h),
+                    padding: const EdgeInsets.only(bottom: 24),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text('English', style: context.textTheme.labelLarge),
-                        SizedBox(width: 8.w),
+                        context.horizontalSpace(8),
                         Switch(
                           value: isArabic,
                           onChanged: (value) async {
-                            final targetLocale = value
-                                ? const Locale('ar')
-                                : const Locale('en');
-                            await Lang.changeLang(targetLocale);
-                            setState(() {});
+                            setState(() {
+                              isArabic = value;
+                            });
+                            if (isArabic) {
+                              await context.setLocale(const Locale('ar'));
+                              AppConfig.currentLang = const Locale('ar');
+                            } else {
+                              await context.setLocale(const Locale('en'));
+                              AppConfig.currentLang = const Locale('en');
+                            }
                           },
                         ),
-                        SizedBox(width: 8.w),
+
+                        context.horizontalSpace(8),
+
                         Text('العربية', style: context.textTheme.labelLarge),
                       ],
                     ),

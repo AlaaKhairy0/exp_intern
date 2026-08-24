@@ -78,7 +78,12 @@ dependencies:
   appsflyer_sdk: ^6.18.1
   syncfusion_flutter_datepicker: ^34.2.3
   shared_preferences: ^2.5.5
+  geocoding: ^3.0.0
+  search_map_location: ^0.0.6
 
+
+dependency_overrides:
+  http: ^1.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

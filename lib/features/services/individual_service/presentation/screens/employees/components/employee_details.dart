@@ -165,7 +165,7 @@ class EmployeeDetailsDialogContent extends StatelessWidget {
                   );
                 },
             isOutlined: true,
-            width: context.widthPct(.5),
+            width: context.widthPct(.6),
           ),
         ],
       ),
