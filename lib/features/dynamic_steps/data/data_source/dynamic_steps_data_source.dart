@@ -1,20 +1,18 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
-import 'package:exp_intern_app/core/network/api_endpoints.dart';
 import 'package:injectable/injectable.dart';
-import '../../../../core/base/base_response_model.dart';
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/network/error/data_source_error_handler.dart';
-import '../models/dynamic_step_model.dart';
+
+import '../../../../core/services/app_services.dart';
+import '../../../../core/utility/api_endpoints.dart';
+import '../../../dynamic_steps/model/steps.dart';
 
 abstract class DynamicStepsDataSource {
-  Future<BaseResponseModel<DynamicStepModel>> getFirstStep({
-    required int serviceType,
+  Future<StepDetailsVm?> getFirstStep({
+    required String serviceType,
     required String serviceId,
   });
 
-  Future<BaseResponseModel<DynamicStepModel>> executeStepAction({
+  Future<ActionStep?> executeStepAction({
     required String controller,
     required String action,
     required String httpMethod,
@@ -22,7 +20,7 @@ abstract class DynamicStepsDataSource {
     dynamic body,
   });
 
-  Future<BaseResponseModel<DynamicStepModel>> getStepDetailsByActionName({
+  Future<StepDetailsVm?> getStepDetailsByActionName({
     required int serviceType,
     required String stepId,
     required String actionName,
@@ -31,76 +29,71 @@ abstract class DynamicStepsDataSource {
 
 @LazySingleton(as: DynamicStepsDataSource)
 class DynamicStepsDataSourceImpl implements DynamicStepsDataSource {
-  final DioClient _dioClient;
-
-  DynamicStepsDataSourceImpl(this._dioClient);
-
   @override
-  Future<BaseResponseModel<DynamicStepModel>> getFirstStep({
-    required int serviceType,
+  Future<StepDetailsVm?> getFirstStep({
+    required String serviceType,
     required String serviceId,
   }) async {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.firstStep,
+    final objectJson = jsonEncode({'ServiceId': serviceId, 'FromOffer': false});
+    final url =
+        '${ApiEndpoints.firstStep}?serviceType=$serviceType&Object=${Uri.encodeComponent(objectJson)}';
 
-        queryParameters: {
-          'serviceType': serviceType,
-          'Object': jsonEncode({'ServiceId': serviceId, 'FromOffer': false}),
-        },
-      );
-      return BaseResponseModel<DynamicStepModel>.fromJson(
-        response.data,
-        (json) => DynamicStepModel.fromJson(json),
-      );
-    });
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? StepDetailsVm.fromJson(json.decode(responseData))
+        : null;
   }
 
   @override
-  Future<BaseResponseModel<DynamicStepModel>> executeStepAction({
+  Future<ActionStep?> executeStepAction({
     required String controller,
     required String action,
     required String httpMethod,
     Map<String, dynamic>? queryParameters,
     dynamic body,
   }) async {
-    return remoteDataSourceHandler(() async {
-      final String path = '$controller/$action';
-      final Response response;
+    var path = '$controller/$action';
 
-      if (httpMethod.toLowerCase() == 'post') {
-        response = await _dioClient.post(
-          path,
-          data: body,
-          queryParameters: queryParameters,
-        );
-      } else {
-        response = await _dioClient.get(path, queryParameters: queryParameters);
-      }
+    if (queryParameters != null && queryParameters.isNotEmpty) {
+      final queryString = Uri(queryParameters: queryParameters).query;
+      path = '$path?$queryString';
+    }
 
-      return BaseResponseModel<DynamicStepModel>.fromJson(
-        response.data,
-        (json) => DynamicStepModel.fromJson(json),
-      );
-    });
+    final isPost = httpMethod.toLowerCase() == 'post';
+
+    final responseData = await AppService.callService(
+      actionType: isPost ? ActionType.post : ActionType.get,
+      apiName: path,
+      body: isPost ? body : null,
+    );
+
+    return responseData != null
+        ? ActionStep.fromJson(json.decode(responseData))
+        : null;
   }
 
   @override
-  Future<BaseResponseModel<DynamicStepModel>> getStepDetailsByActionName({required int serviceType, required String stepId, required String actionName}) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.stepDetailsByActionName,
+  Future<StepDetailsVm?> getStepDetailsByActionName({
+    required int serviceType,
+    required String stepId,
+    required String actionName,
+  }) async {
+    final url =
+        '${ApiEndpoints.stepDetailsByActionName}?serviceType=$serviceType&actionName=$actionName&stepId=$stepId';
 
-        queryParameters: {
-          'serviceType': serviceType,
-          'actionName': actionName,
-          'stepId': stepId,
-        },
-      );
-      return BaseResponseModel<DynamicStepModel>.fromJson(
-        response.data,
-            (json) => DynamicStepModel.fromJson(json),
-      );
-    });
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? StepDetailsVm.fromJson(json.decode(responseData))
+        : null;
   }
 }

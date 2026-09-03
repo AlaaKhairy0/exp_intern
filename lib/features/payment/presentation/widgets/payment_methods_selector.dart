@@ -1,5 +1,5 @@
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
 import '../../data/models/payment_model.dart';
 
 class PaymentMethodsSelector extends StatelessWidget {

@@ -1,7 +1,8 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
-import '../../../../generated/locale_keys.g.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../core/utility/all_app_words.dart';
+import '../../../../core/utility/app_theme.dart';
 
 class WalletBalanceCard extends StatelessWidget {
   final double balance;
@@ -13,7 +14,7 @@ class WalletBalanceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: context.colors.tertiary.withOpacity(.2),
+        color: AppColors.kGrey2Color,
         borderRadius: BorderRadius.circular(6),
       ),
       child: FittedBox(
@@ -28,9 +29,7 @@ class WalletBalanceCard extends StatelessWidget {
             ),
             context.verticalSpace(8),
             Text(
-              LocaleKeys.drawer_walletBalance.tr(
-                args: [balance.toStringAsFixed(2)],
-              ),
+                '${AppDrawerWords.walletBalance.tr}: ${balance.toStringAsFixed(2)}',
               style: context.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
               ),

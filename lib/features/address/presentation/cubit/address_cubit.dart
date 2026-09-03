@@ -11,13 +11,13 @@ class AddressCubit extends Cubit<AddressState> {
 
   Future<void> getSavedAddresses({String? serviceId}) async {
     emit(AddressLoading());
-    final result = await _addressesRepo.getSavedAddresses(serviceId: serviceId);
 
-    result.fold(
-      (failure) => emit(AddressError(failure.message)),
+    final savedAddresses = await _addressesRepo.getSavedAddresses(serviceId: serviceId);
 
-      (savedAddresses) => emit(GetSavedAddressesSuccess(savedAddresses)),
-    );
+    if (savedAddresses != null) {
+      emit(GetSavedAddressesSuccess(savedAddresses));
+    } else {
+      emit(AddressError('فشل في جلب العناوين المحفوظة'));
+    }
   }
-
 }

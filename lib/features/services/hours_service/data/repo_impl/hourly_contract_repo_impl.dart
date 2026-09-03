@@ -1,24 +1,19 @@
-import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/network/error/failure.dart';
+import 'package:exp_intern_app/core/cubits/selectitems_cubit/model/items.dart';
+import 'package:exp_intern_app/core/models/editable_visible_properties.dart';
+import 'package:exp_intern_app/features/dynamic_steps/model/steps.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/data_source/hourly_contract_data_source.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/available_day_with_date_model.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/calender_options.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/contract_visits.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/dynamic_hourly_reservation_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/fixed_packages_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/hourly_pricing_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/num_of_workers.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/shift_hours_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/shifts_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/time_slot_model.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/select_package_hourly_post.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/service_setting.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../../core/network/error/exception.dart';
-import '../../../../../core/network/error/repo_error_handler.dart';
-import '../../../../../generated/locale_keys.g.dart';
 import '../../domain/repo/hourly_contract_repo.dart';
-import '../models/contract_duration_model.dart';
 import '../models/hourly_contarct_success_model.dart';
-import '../models/num_of_visits.dart';
 
 @LazySingleton(as: HourlyContractRepo)
 class HourlyContractRepoImpl implements HourlyContractRepo {
@@ -27,222 +22,181 @@ class HourlyContractRepoImpl implements HourlyContractRepo {
   HourlyContractRepoImpl(this._dataSource);
 
   @override
-  Future<Either<Failure, List<ShiftModel>>> getShifts({
+  Future<List<Item>?> getShifts({
     required String serviceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getShifts(serviceId: serviceId);
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+    String? selectedPricingId,
+  }) async {
+    return await _dataSource.getShifts(
+      serviceId: serviceId,
+      selectedPricingId: selectedPricingId,
+    );
   }
 
   @override
-  Future<Either<Failure, List<ContractDurationModel>>> getContractDuration({
+  Future<List<Item>?> getContractDuration({String? selectedPricingId}) async {
+    return await _dataSource.getContractDuration(
+      selectedPricingId: selectedPricingId,
+    );
+  }
+
+  @override
+  Future<List<Item>?> getNumberOfVisits({String? selectedPricingId}) async {
+    return await _dataSource.getNumberOfVisits(
+      selectedPricingId: selectedPricingId,
+    );
+  }
+
+  @override
+  Future<List<Item>?> getNumberOfWorkers({
     required String serviceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getContractDuration(
-        serviceId: serviceId,
-      );
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+    String? selectedPricingId,
+  }) async {
+    return await _dataSource.getNumberOfWorkers(
+      serviceId: serviceId,
+      selectedPricingId: selectedPricingId,
+    );
   }
 
   @override
-  Future<Either<Failure, List<NumberOfVisitsModel>>> getNumberOfVisits({
+  Future<List<Item>?> getShiftHours({
     required String serviceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getNumberOfVisits(
-        serviceId: serviceId,
-      );
+    required String shift,
+    String? selectedPricingId,
+  }) async {
+    return await _dataSource.getShiftHours(
+      serviceId: serviceId,
+      shift: shift,
+      selectedPricingId: selectedPricingId,
+    );
+  }
 
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  // @override
+  // Future<List<TimeSlotModel>?> getTimeSlots({
+  //   required String serviceId,
+  //   required String stepId,
+  //   required int shift,
+  //   required int hours,
+  // }) async {
+  //   return await _dataSource.getTimeSlots(
+  //     serviceId: serviceId,
+  //     stepId: stepId,
+  //     shift: shift,
+  //     hours: hours,
+  //   );
+  // }
+
+  @override
+  Future<String?> getArrivalTime({required String timeSlotId}) async {
+    return await _dataSource.getArrivalTime(timeSlotId: timeSlotId);
   }
 
   @override
-  Future<Either<Failure, List<NumberOfWorkersModel>>> getNumberOfWorkers({
-    required String serviceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getNumberOfWorkers(
-        serviceId: serviceId,
-      );
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
-  }
-
-  @override
-  Future<Either<Failure, List<ShiftHoursModel>>> getShiftHours({
-    required String serviceId,
-    required int shift,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getShiftHours(
-        serviceId: serviceId,
-        shift: shift,
-      );
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
-  }
-
-  @override
-  Future<Either<Failure, List<TimeSlotModel>>> getTimeSlots({
-    required String serviceId,
-    required String stepId,
-    required int shift,
-    required int hours,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getTimeSlots(
-        serviceId: serviceId,
-        stepId: stepId,
-        shift: shift,
-        hours: hours,
-      );
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
-  }
-
-  @override
-  Future<Either<Failure, String>> getArrivalTime({required String timeSlotId}) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getArrivalTime(timeSlotId: timeSlotId);
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
-  }
-
-  @override
-  Future<Either<Failure, List<AvailableDayWithDateModel>>>
-  getAvailableDaysWithDate({
-    required String stepId,
+  Future<List<AvailableDayWithDateModel>?> getAvailableDaysWithDate({
     required DynamicHourlyReservationModel requestModel,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getAvailableDaysWithDate(
-        stepId: stepId,
-        requestModel: requestModel,
-      );
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  }) async {
+    return await _dataSource.getAvailableDaysWithDate(
+      requestModel: requestModel,
+    );
   }
 
   @override
-  Future<Either<Failure, FixedPackagesModel>> getFixedPackages({
-    required String stepId,
-    required String nationalityId,
-    required int shift,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getFixedPackages(
-        stepId: stepId,
-        nationalityId: nationalityId,
-        shift: shift,
-      );
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  Future<FixedPackagesModel?> getFixedPackages({required String stepId}) async {
+    return await _dataSource.getFixedPackages(stepId: stepId);
   }
 
   @override
-  Future<Either<Failure, HourlyPricingModel>> getHourlyPricing({
-    required String stepId,
+  Future<HourlyPricingModel?> getHourlyPricing({
     required DynamicHourlyReservationModel requestModel,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getHourlyPricing(
-        stepId: stepId,
-        requestModel: requestModel,
-      );
-
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  }) async {
+    return await _dataSource.getHourlyPricing(requestModel: requestModel);
   }
 
   @override
-  Future<Either<Failure, ContractSuccessModel>> getHourlyContractSuccess({
-    required String stepId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _dataSource.getHourlyContractSuccess(
-        stepId: stepId,
-      );
+  Future<ContractSuccessModel?> getHourlyContractSuccess() async {
+    return await _dataSource.getHourlyContractSuccess();
+  }
 
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  @override
+  Future<ActionStep?> savedAddressLocationAction({
+    required String savedAddressLocation,
+    required String hourlyServiceId,
+  }) async {
+    return await _dataSource.savedAddressLocationAction(
+      savedAddressLocation: savedAddressLocation,
+      hourlyServiceId: hourlyServiceId,
+    );
+  }
+
+  @override
+  Future<ActionStep?> getNextFixedPackage({String? selectedPricingId}) async {
+    return await _dataSource.getNextFixedPackage(
+      selectedPricingId: selectedPricingId,
+    );
+  }
+
+  @override
+  Future<bool> isDesignYourOwnPricingAvailable() async {
+    return await _dataSource.isDesignYourOwnPricingAvailable();
+  }
+
+  @override
+  Future<EditableVisibleProperties?> getEditableVisibleProperties() async {
+    return await _dataSource.getEditableVisibleProperties();
+  }
+
+  @override
+  Future<String?> getShiftArrivalTime({
+    String? serviceId,
+    String? shift,
+  }) async {
+    return await _dataSource.getShiftArrivalTime(
+      serviceId: serviceId,
+      shift: shift,
+    );
+  }
+
+  @override
+  Future<ServiceSettings?> getServiceSettings({String? shift}) async {
+    return await _dataSource.getServiceSettings(shift: shift);
+  }
+
+  @override
+  Future<CalenderOptions?> getCalenderOptions({
+    String? serviceId,
+    String? visitShift,
+  }) async {
+    return await _dataSource.getCalenderOptions(
+      serviceId: serviceId,
+      visitShift: visitShift,
+    );
+  }
+
+  @override
+  Future<List<Datum>> getExpectedVisits({
+    required SelectPackageHourlyPost selectPackageHourlyPost,
+  }) async {
+    return await _dataSource.getExpectedVisits(
+      selectPackageHourlyPost: selectPackageHourlyPost,
+    );
+  }
+
+  @override
+  Future<ActionStep?> selectPackage({
+    required SelectPackageHourlyPost selectPackageHourlyPost,
+  }) async {
+    return await _dataSource.selectPackage(
+      selectPackageHourlyPost: selectPackageHourlyPost,
+    );
+  }
+
+  @override
+  Future<ActionStep?> createContractAction() async {
+    return await _dataSource.createContractAction();
+  }
+
+  @override
+  Future contactPerson({String? contactNumber}) async {
+    return await _dataSource.contactPerson();
+
   }
 }

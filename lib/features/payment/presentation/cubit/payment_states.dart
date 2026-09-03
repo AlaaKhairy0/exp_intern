@@ -1,5 +1,5 @@
 import 'package:exp_intern_app/features/payment/data/models/payment_model.dart';
-import '../../../../../core/base/request_status_enum.dart';
+import '../../../../core/utility/request_status_enum.dart';
 
 class PaymentState {
   final RequestStatus shopperResultStatus;

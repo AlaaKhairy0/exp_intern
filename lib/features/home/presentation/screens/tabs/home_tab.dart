@@ -1,11 +1,12 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/constants/services_types.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/utils/routes_manager.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/routes/routes.dart';
+import 'package:exp_intern_app/core/utility/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../../core/widgets/loader_custom.dart';
-import '../../../../../generated/locale_keys.g.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../../core/components/loader_custom/loader_custom.dart';
+import '../../../../../core/utility/all_app_words.dart';
+import '../../../../../core/utility/enums.dart';
 import '../../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 import '../../widgets/custom_slider.dart';
 import '../../widgets/service_card.dart';
@@ -30,41 +31,40 @@ class HomeTab extends StatelessWidget {
                   context.verticalSpace(16),
 
                   Text(
-                    LocaleKeys.home_ourServices.tr(),
+                    AppHomeWords.ourServices.tr,
                     style: context.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   context.verticalSpace(4),
                   Text(
-                    LocaleKeys.home_servicesSubtitle.tr(),
+                    AppHomeWords.servicesSubtitle.tr,
                     style: context.textTheme.labelMedium?.copyWith(
-                      color: context.colors.tertiary,
+                      color: AppColors.kGreyColor,
                     ),
                   ),
                   context.verticalSpace(16),
 
                   ServiceCard(
-                    title: LocaleKeys.home_hourlyService.tr(),
-                    description: LocaleKeys.home_hourlyServiceDesc.tr(),
+                    title: AppHomeWords.hourlyService.tr,
+                    description: AppHomeWords.hourlyServiceDesc.tr,
                     onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        RoutesManager.servicesForService,
-                        arguments: ServicesTypes.hoursService,
+                      goToScreen(
+                        screenNames: ScreenNames.servicesForService,
+                        arguments: ServiceType.hourlyServiceType,
                       );
                     },
                   ),
                   ServiceCard(
-                    title: LocaleKeys.home_residentService.tr(),
-                    description: LocaleKeys.home_residentServiceDesc.tr(),
+                    title: AppHomeWords.residentService.tr,
+                    description: AppHomeWords.residentService.tr,
                     onTap: () {
                       final cubit = context.read<DynamicStepCubit>();
 
-                      cubit.serviceType = ServicesTypes.individualService.toString();
+                      cubit.serviceType = ServiceType.individualServiceType;
 
                       cubit.getFirstStep(
-                        serviceType: ServicesTypes.individualService.toString(),
+                        serviceType: ServiceType.individualServiceType,
                       );
                     },
                   ),
@@ -74,7 +74,7 @@ class HomeTab extends StatelessWidget {
                     child: Column(
                       children: [
                         Text(
-                          LocaleKeys.home_happyToConnect.tr(),
+                          AppHomeWords.happyToConnect.tr,
                           style: context.textTheme.bodyMedium?.copyWith(
                             color: context.colors.onSurface.withOpacity(.5),
                           ),
@@ -90,9 +90,7 @@ class HomeTab extends StatelessWidget {
             ),
           ),
         ),
-        Loader(
-          loading: dynamicStepCubit.loading,
-        ),
+        Loader(loading: dynamicStepCubit.loading),
       ],
     );
   }

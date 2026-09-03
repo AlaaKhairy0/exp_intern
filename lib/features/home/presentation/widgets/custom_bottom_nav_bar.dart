@@ -1,7 +1,8 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
-import '../../../../generated/locale_keys.g.dart';
+import 'package:get/get.dart';
+import '../../../../core/utility/all_app_words.dart';
+import '../../../../core/utility/app_theme.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -25,8 +26,8 @@ class CustomBottomNavBar extends StatelessWidget {
             child: CircleAvatar(
               radius: 8,
               backgroundColor: currentIndex == index
-                  ? context.colors.onSurface.withOpacity(.6)
-                  : context.colors.tertiary,
+                  ? AppColors.kGreyColor
+                  : AppColors.grey,
             ),
           ),
           label: _getLabelByIndex(index),
@@ -37,11 +38,11 @@ class CustomBottomNavBar extends StatelessWidget {
 
   String _getLabelByIndex(int index) {
     switch (index) {
-      case 0: return LocaleKeys.navBar_home.tr();
-      case 1: return LocaleKeys.navBar_contract.tr();
-      case 2: return LocaleKeys.navBar_myOrders.tr();
-      case 3: return LocaleKeys.navBar_offers.tr();
-      case 4: return LocaleKeys.navBar_contactUs.tr();
+      case 0: return AppNavBarWords.home.tr;
+      case 1: return AppNavBarWords.contract.tr;
+      case 2: return AppNavBarWords.myOrders.tr;
+      case 3: return AppNavBarWords.offers.tr;
+      case 4: return AppNavBarWords.contactUs.tr;
       default: return '';
     }
   }

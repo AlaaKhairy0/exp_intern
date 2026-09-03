@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/widgets/custom_button.dart';
-import 'package:exp_intern_app/core/widgets/loader_custom.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 
+import '../../../../../../core/components/button/button.dart';
+import '../../../../../../core/components/loader_custom/loader_custom.dart';
 import '../../../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 import 'contract_template_data.dart';
 

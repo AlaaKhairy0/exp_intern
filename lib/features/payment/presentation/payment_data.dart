@@ -1,4 +1,3 @@
-import 'package:exp_intern_app/core/constants/services_types.dart';
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
 import 'package:exp_intern_app/core/cubits/loading_cubit/loading_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,7 +5,8 @@ import 'package:flutter_hyperpay/flutter_hyperpay.dart';
 import 'package:get/get.dart';
 
 import '../../../core/di/injection.dart';
-import '../../../core/payment/in_app_payment_const.dart';
+import '../../../core/in_app_payment/in_app_payment_const.dart';
+import '../../../core/utility/enums.dart';
 import '../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 import '../data/models/payment_model.dart';
 import '../domain/repo/payment_repo.dart';
@@ -32,15 +32,21 @@ class PaymentData {
       Get.context!,
       listen: false,
     ).serviceType;
-    if (serviceType == ServicesTypes.individualService.toString()) {
+    if (serviceType == ServiceType.individualServiceType) {
       type = PaymentType.IndividualContractRequest;
-    } else if (serviceType == ServicesTypes.hoursService.toString()) {
+    } else if (serviceType == ServiceType.hourlyServiceType) {
       type = PaymentType.HourlyContract;
     }
-    final result = await _repo.getShopperResult(id: requestId, type: type!);
-    result.fold((f) {}, (shopperResult) {
+
+    final shopperResult = await _repo.getShopperResult(
+      id: requestId,
+      type: type!,
+    );
+
+    if (shopperResult != null) {
       shopperResultCubit.update(data: shopperResult);
-    });
+    }
+
     loading.hide;
   }
 
@@ -49,16 +55,19 @@ class PaymentData {
     required String cardBrand,
   }) async {
     loading.show;
-    final result = await _repo.getCheckOutId(
+
+    final checkOutId = await _repo.getCheckOutId(
       id: requestId,
       type: type!,
       cardBrand: cardBrand,
     );
-    result.fold((f) {}, (checkOutId) async {
+
+    if (checkOutId != null && checkOutId.isNotEmpty) {
       await flutterHyperPay.readyUICards(
         readyUI: ReadyUI(brandName: cardBrand, checkoutid: checkOutId),
       );
-    });
+    }
+
     loading.hide;
   }
 }

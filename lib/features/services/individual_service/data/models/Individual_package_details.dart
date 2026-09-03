@@ -1,5 +1,7 @@
 // ignore_for_file: unnecessary_null_in_if_null_operators, prefer_null_aware_operators
 
+import 'dart:convert';
+
 class IndivPackageDetails {
   IndivPackageDetails({
     this.employeeDetails,
@@ -24,6 +26,19 @@ class IndivPackageDetails {
     "packageProperties":
     packageDisplayProperties ?? null,
   };
+
+  Map<String, dynamic>? get parsedPackageProperties {
+    if (packageDisplayProperties == null || packageDisplayProperties!.isEmpty) {
+      return null;
+    }
+    try {
+      final formattedJson = packageDisplayProperties!.replaceAll("'", '"');
+      return jsonDecode(formattedJson) as Map<String, dynamic>;
+    } catch (e) {
+      return null;
+    }
+  }
+
 }
 
 class EmployeeDetails {

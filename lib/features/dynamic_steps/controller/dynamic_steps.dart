@@ -1,30 +1,26 @@
+import 'dart:convert';
+
 import 'package:exp_intern_app/features/dynamic_steps/model/steps.dart';
 
-import '../../../core/di/injection.dart';
-import '../../../core/network/api_endpoints.dart';
-import '../../../core/network/dio_client.dart';
+import '../../../core/services/app_services.dart';
+import '../../../core/utility/api_endpoints.dart';
 
 /// SWAGGER DYNAMIC STEPS CONTROLLER
 class DynamicStepsController {
-  static final DioClient _dioClient = instance<DioClient>();
-
   static Future<StepDetailsVm?> firstStepAction({
     String? serviceType,
     String? object,
   }) async {
-    try {
-      final response = await _dioClient.get(
-        ApiEndpoints.firstStep,
-        queryParameters: {
-          if (serviceType != null) 'serviceType': serviceType,
-          if (object != null) 'Object': object,
-        },
-      );
+    var url = object == null
+        ? '${ApiEndpoints.firstStep}?serviceType=$serviceType'
+        : 'api/Steps/FirstStep?serviceType=$serviceType&Object=$object';
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
 
-      return _parseResponse(response.data);
-    } catch (e) {
-      return null;
-    }
+    return result != null ? StepDetailsVm.fromJson(jsonDecode(result)) : null;
   }
 
   static Future<StepDetailsVm?> stepDetailsByActionName({
@@ -32,20 +28,14 @@ class DynamicStepsController {
     String? serviceType,
     String? stepId,
   }) async {
-    try {
-      final response = await _dioClient.get(
-        ApiEndpoints.stepDetailsByActionName,
-        queryParameters: {
-          if (serviceType != null) 'serviceType': serviceType,
-          if (actionName != null) 'actionName': actionName,
-          if (stepId != null) 'stepId': stepId,
-        },
-      );
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName:
+          '${ApiEndpoints.stepDetailsByActionName}?serviceType=$serviceType&actionName=$actionName&stepId=$stepId',
+      body: null,
+    );
 
-      return _parseResponse(response.data);
-    } catch (e) {
-      return null;
-    }
+    return result != null ? StepDetailsVm.fromJson(jsonDecode(result)) : null;
   }
 
   static Future<StepDetailsVm?> alternativeStep({
@@ -53,34 +43,13 @@ class DynamicStepsController {
     String? serviceType,
     String? stepId,
   }) async {
-    try {
-      final response = await _dioClient.get(
-        'Steps/Alternative',
-        queryParameters: {
-          if (serviceType != null) 'serviceType': serviceType,
-          if (actionName != null) 'actionName': actionName,
-          if (stepId != null) 'stepId': stepId,
-        },
-      );
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName:
+          'Steps/Alternative?serviceType=$serviceType&actionName=$actionName&stepId=$stepId',
+      body: null,
+    );
 
-      return _parseResponse(response.data);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  static StepDetailsVm? _parseResponse(dynamic data) {
-    if (data == null) return null;
-
-    dynamic jsonMap = data;
-
-    if (jsonMap is Map<String, dynamic>) {
-      if (jsonMap.containsKey('data') && jsonMap['data'] != null) {
-        return StepDetailsVm.fromJson(jsonMap['data'] as Map<String, dynamic>);
-      }
-      return StepDetailsVm.fromJson(jsonMap);
-    }
-
-    return null;
+    return result != null ? StepDetailsVm.fromJson(jsonDecode(result)) : null;
   }
 }

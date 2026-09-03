@@ -17,28 +17,24 @@ class IndiviPackagesData {
   final TextEditingController promotionCodeController = TextEditingController();
   GenericCubit<String> promotionCodeCubit = GenericCubit(data: '');
   GenericCubit<IndividualPackagesModel> getIndividualPricingCubit =
-      GenericCubit();
+  GenericCubit();
 
   Future<void> initData() async {
     loading.show;
-    final resourceGroup = await _repo.getAvailableResourceGroup();
+    final resourceGroupResult = await _repo.getAvailableResourceGroup();
 
-    resourceGroup.fold(
-      (failure) {
-        print('Error fetching Resource Groups: ${failure.message}');
-      },
-      (resourceGroupList) {
-        this.resourceGroupList = resourceGroupList;
-        resourceGroupCubit.loadData(resourceGroupList);
-        if (resourceGroupList.isNotEmpty) {
-          final firstItem = resourceGroupList.first;
+    if (resourceGroupResult != null) {
+      resourceGroupList = resourceGroupResult;
+      resourceGroupCubit.loadData(resourceGroupResult);
+      if (resourceGroupResult.isNotEmpty) {
+        final firstItem = resourceGroupResult.first;
 
-          indivGlobalData.nationalityId = firstItem.key;
+        indivGlobalData.nationalityId = firstItem.key;
 
-          resourceGroupCubit.selectItems(firstItem);
-        }
-      },
-    );
+        resourceGroupCubit.selectItems(firstItem);
+      }
+    }
+
     await getPricing();
     loading.hide;
   }
@@ -49,38 +45,32 @@ class IndiviPackagesData {
     final code = promotionCodeController.text.trim();
     final String? promotionCode = code.isNotEmpty ? code : null;
 
-    final pricing = await _repo.getIndividualPricing(
+    final pricingList = await _repo.getIndividualPricing(
       resourceGroupId: indivGlobalData.nationalityId,
       professionGroupId: indivGlobalData.professionId,
       promotionCode: promotionCode,
     );
     loading.hide;
 
-    pricing.fold(
-          (failure) {
-        print('Error fetching Pricing: ${failure.message}');
-      },
-          (pricingList) {
-        final hasPackages = pricingList.packages.isNotEmpty;
-        final isCouponApplied = promotionCode != null;
-        if (hasPackages) {
-          getIndividualPricingCubit.update(data: pricingList);
-          promotionCodeCubit.update(
-            data: pricingList.promotionDescription ?? '',
-          );
-        }
-        else if (isCouponApplied) {
-          promotionCodeCubit.update(
-            data: pricingList.promotionDescription ?? 'الكوبون غير صالح',
-          );
-        }
-        else {
-          getIndividualPricingCubit.update(data: pricingList);
-          promotionCodeCubit.update(data: '');
-        }
-      },
-    );
+    if (pricingList != null) {
+      final hasPackages = pricingList.packages.isNotEmpty;
+      final isCouponApplied = promotionCode != null;
+      if (hasPackages) {
+        getIndividualPricingCubit.update(data: pricingList);
+        promotionCodeCubit.update(
+          data: pricingList.promotionDescription ?? '',
+        );
+      } else if (isCouponApplied) {
+        promotionCodeCubit.update(
+          data: pricingList.promotionDescription ?? 'الكوبون غير صالح',
+        );
+      } else {
+        getIndividualPricingCubit.update(data: pricingList);
+        promotionCodeCubit.update(data: '');
+      }
+    }
   }
+
   void resetPromotionCode() {
     promotionCodeController.clear();
     promotionCodeCubit.update(data: '');

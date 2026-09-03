@@ -1,4 +1,4 @@
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/available_day_with_date_model.dart';
 import 'package:flutter/material.dart';
 

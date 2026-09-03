@@ -3,9 +3,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'core/constants/hive_box_constants.dart';
 import 'core/di/injection.dart';
-import 'generated/codegen_loader.g.dart';
+import 'core/helper/lang.dart';
+import 'core/helper/local_store.dart';
+import 'core/utility/local_storge_key.dart';
 import 'my_app.dart';
 
 Future<void> main() async {
@@ -13,21 +14,15 @@ Future<void> main() async {
   await EasyLocalization.ensureInitialized();
   configureDependencies();
   await Hive.initFlutter();
-  await Hive.openBox(HiveBoxConstants.userHiveBox);
-
+  final token = await AppLocalStore.getString(LocalStoreNames.appToken);
+  final bool isLoggedIn = token != null && token.isNotEmpty;
+  Locale localLang = await Lang.getDefaultOrStoredLocal();
   runApp(
-    EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('ar')],
-      path: 'assets/translations',
-      fallbackLocale: const Locale('ar'),
-      assetLoader: const CodegenLoader(),
-      startLocale: Locale('ar'),
-      child: DevicePreview(
-        enabled: !kReleaseMode,
-        builder: (context) {
-          return const MyApp();
-        },
-      ),
+    DevicePreview(
+      enabled: !kReleaseMode,
+      builder: (context) {
+        return  MyApp(currentLocale: localLang,isLoggedIn:isLoggedIn);
+      },
     ),
   );
 }

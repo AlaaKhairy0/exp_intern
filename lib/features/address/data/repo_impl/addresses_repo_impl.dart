@@ -1,177 +1,81 @@
-import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/cubits/selectitems_cubit/model/items.dart';
-import 'package:exp_intern_app/core/network/error/failure.dart';
-import 'package:exp_intern_app/core/network/error/repo_error_handler.dart';
-import 'package:exp_intern_app/features/address/data/data_source/addresses_data_source.dart';
-import 'package:exp_intern_app/features/address/data/models/saved_address_post.dart';
-import 'package:exp_intern_app/features/address/data/models/saved_addresses_response_model.dart';
-import 'package:exp_intern_app/features/address/domain/repo/addresses_repo.dart';
-import 'package:exp_intern_app/features/dynamic_steps/model/steps.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/network/error/exception.dart';
-import '../../../../generated/locale_keys.g.dart';
+import '../../../../core/cubits/selectitems_cubit/model/items.dart';
+import '../../../dynamic_steps/model/steps.dart';
+import '../../data/data_source/addresses_data_source.dart';
+import '../../data/models/saved_address_post.dart';
+import '../../data/models/saved_addresses_response_model.dart';
+import '../../domain/repo/addresses_repo.dart';
 
 @LazySingleton(as: AddressesRepo)
 class AddressesRepoImpl implements AddressesRepo {
-  final AddressesDataSource _remoteDataSource;
+  final AddressesDataSource _addressesDataSource;
 
-  AddressesRepoImpl(this._remoteDataSource);
+  AddressesRepoImpl(this._addressesDataSource);
 
   @override
-  Future<Either<Failure, SavedAddressesResponseModel>> getSavedAddresses({
+  Future<SavedAddressesResponseModel?> getSavedAddresses({
     String? serviceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.getSavedAddresses(
-        serviceId: serviceId,
-      );
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  }) async {
+    return await _addressesDataSource.getSavedAddresses(serviceId: serviceId);
   }
 
   @override
-  Future<Either<Failure, List<Item>>> getCities({String? serviceId}) {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.getCities(serviceId: serviceId);
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  Future<List<Item>?> getCities({String? serviceId}) async {
+    return await _addressesDataSource.getCities(serviceId: serviceId);
   }
 
   @override
-  Future<Either<Failure, List<Item>>> getDistricts({
-    String? cityId,
-    String? serviceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.getDistricts(
-        cityId: cityId,
-        serviceId: serviceId,
-      );
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  Future<List<Item>?> getDistricts({String? cityId, String? serviceId}) async {
+    return await _addressesDataSource.getDistricts(
+      cityId: cityId,
+      serviceId: serviceId,
+    );
   }
 
   @override
-  Future<Either<Failure, List<Item>>> getHouseTypes() {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.getHouseTypes();
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  Future<List<Item>?> getHouseTypes() async {
+    return await _addressesDataSource.getHouseTypes();
   }
 
   @override
-  Future<Either<Failure, bool>> checkCityAvailability({
+  Future<List<Item>?> getHousingFloors() async {
+    return await _addressesDataSource.getHousingFloors();
+  }
+
+  @override
+  Future<bool?> checkCityAvailability({
     String? cityId,
     String? serviceType,
     String? hourlyServiceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.checkCityAvailability(
-        cityId: cityId,
-        serviceType: serviceType,
-        hourlyServiceId: hourlyServiceId,
-      );
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  }) async {
+    return await _addressesDataSource.checkCityAvailability(
+      cityId: cityId,
+      serviceType: serviceType,
+      hourlyServiceId: hourlyServiceId,
+    );
   }
 
   @override
-  Future<Either<Failure, bool>> checkDistrictAvailability({
+  Future<bool?> checkDistrictAvailability({
     String? districtId,
     String? serviceId,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.checkDistrictAvailability(
-        districtId: districtId,
-        serviceId: serviceId,
-      );
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  }) async {
+    return await _addressesDataSource.checkDistrictAvailability(
+      districtId: districtId,
+      serviceId: serviceId,
+    );
   }
 
   @override
-  Future<Either<Failure, List<Item>>> getHousingFloors() {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.getHousingFloors();
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  Future<String?> getPolygonPath({String? districtId}) async {
+    return await _addressesDataSource.getPolygonPath(districtId: districtId);
   }
 
   @override
-  Future<Either<Failure, String>> getPolygonPath({String? districtId}) {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.getPolygonPath(
-        districtId: districtId,
-      );
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
-  }
-
-  @override
-  Future<Either<Failure, ActionStep>> addNewAddress({
+  Future<ActionStep?> addNewAddress({
     required SaveAddressPost newAddress,
-  }) {
-    return repositoryHandler(() async {
-      final response = await _remoteDataSource.addNewAddress(
-        newAddress: newAddress,
-      );
-      if (response.status == 200 && response.data != null) {
-        return response.data!;
-      } else {
-        throw ServerException(
-          response.message ?? LocaleKeys.auth_serverError.tr(),
-        );
-      }
-    });
+  }) async {
+    return await _addressesDataSource.addNewAddress(newAddress: newAddress);
   }
 }

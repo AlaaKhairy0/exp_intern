@@ -1,12 +1,11 @@
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/widgets/loader_custom.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/Indiv_employee_item.dart';
 import 'package:exp_intern_app/features/services/individual_service/presentation/screens/employees/components/employee_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../../../../../core/widgets/custom_alert_child.dart';
+import '../../../../../../core/components/alert/custom_alert_child.dart';
+import '../../../../../../core/components/loader_custom/loader_custom.dart';
 import '../../../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 import '../../../data/models/indiv_employee_filtter.dart';
 import '../employees/components/employee_card.dart';

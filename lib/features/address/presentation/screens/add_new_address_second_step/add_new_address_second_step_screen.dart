@@ -1,11 +1,5 @@
-import 'package:exp_intern_app/core/config/app_config.dart';
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
-import 'package:exp_intern_app/core/theme/app_colors.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/utils/map_helper.dart';
-import 'package:exp_intern_app/core/widgets/custom_alert_child.dart';
-import 'package:exp_intern_app/core/widgets/custom_button.dart';
-import 'package:exp_intern_app/core/widgets/loader_custom.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/address/data/models/saved_address_post.dart';
 import 'package:exp_intern_app/features/dynamic_steps/cubit/dynamic_step_cubit.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +7,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../../core/components/alert/custom_alert_child.dart';
+import '../../../../../core/components/button/button.dart';
+import '../../../../../core/components/loader_custom/loader_custom.dart';
+import '../../../../../core/helper/map_helper.dart';
+import '../../../../../core/utility/app_config.dart';
+import '../../../../../core/utility/app_theme.dart';
 import 'add_new_address_second_step_data.dart';
 
 class SavedAddressAddStepTwoScreen extends StatefulWidget {
@@ -119,7 +119,7 @@ class _SavedAddressAddStepTwoScreenState
                                       Text(
                                         isArabic ? 'خطأ فى الموقع' : 'Error in location',
                                         style: context.textTheme.titleMedium?.copyWith(
-                                          color: AppColors.error,
+                                          color: AppColors.red,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -143,7 +143,7 @@ class _SavedAddressAddStepTwoScreenState
                                       Text(
                                         'لا يمكنك تحديد هذا الموقع حيث أنه خارج نطاق الحي',
                                         style: context.textTheme.bodyMedium?.copyWith(
-                                          color: AppColors.error,
+                                          color: AppColors.red,
                                           fontWeight: FontWeight.w600,
                                         ),
                                         textAlign: TextAlign.center,

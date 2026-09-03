@@ -1,12 +1,11 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/utility/all_app_words.dart';
 import 'package:exp_intern_app/features/services/individual_service/presentation/screens/saved_addresses/saved_addresses_data.dart';
-import 'package:exp_intern_app/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get/get.dart' hide ContextExtensionss , Trans;
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/widgets/loader_custom.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../../../core/components/loader_custom/loader_custom.dart';
+import '../../../../../../core/utility/app_theme.dart';
 import '../../../../../address/data/models/address_details_model.dart';
 import '../../../../../address/presentation/cubit/address_cubit.dart';
 import '../../../../../address/presentation/cubit/address_state.dart';
@@ -43,7 +42,7 @@ class _SavedAddressesScreen2State extends State<SavedAddressesScreen2> {
         Scaffold(
           appBar: AppBar(
             title: Text(
-              LocaleKeys.address_chooseAddress.tr(),
+              AppAddressWords.chooseAddress.tr,
               style: context.textTheme.titleLarge,
             ),
           ),
@@ -81,7 +80,7 @@ class _SavedAddressesScreen2State extends State<SavedAddressesScreen2> {
                     child: Text(
                       state.message,
                       style: context.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.error,
+                        color: AppColors.red,
                       ),
                     ),
                   );
@@ -112,7 +111,7 @@ class _SavedAddressesScreen2State extends State<SavedAddressesScreen2> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          LocaleKeys.address_chooseFromPreviousAddresses.tr(),
+                          AppAddressWords.chooseFromPreviousAddresses.tr,
                           style: context.textTheme.titleMedium,
                         ),
                         context.verticalSpace(20),

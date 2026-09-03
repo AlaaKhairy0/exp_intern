@@ -1,11 +1,11 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/utils/routes_manager.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/custom_button.dart';
-import '../../../../core/widgets/custom_text_field.dart';
-import '../../../../generated/locale_keys.g.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../core/components/button/button.dart';
+import '../../../../core/components/text_filed/text_filed_custom.dart';
+import '../../../../core/routes/routes.dart';
+import '../../../../core/utility/all_app_words.dart';
+import '../../../../core/utility/validators.dart';
 import '../widgets/app_logo.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -52,14 +52,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 context.verticalSpace(16),
 
                 Text(
-                  LocaleKeys.auth_registerTitle.tr(),
+                  AppAuthWords.registerTitle.tr,
                   style: context.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 context.verticalSpace(4),
                 Text(
-                  LocaleKeys.auth_registerSubtitle.tr(),
+                  AppAuthWords.registerSubtitle.tr,
                   style: context.textTheme.labelLarge?.copyWith(
                     color: context.colors.tertiary,
                   ),
@@ -67,40 +67,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 context.verticalSpace(4),
 
                 CustomTextField(
-                  label: LocaleKeys.auth_firstNameLabel.tr(),
+                  label: AppAuthWords.firstNameLabel.tr,
                   controller: firstNameController,
                   validator: Validators.validateName,
                 ),
                 CustomTextField(
-                  label: LocaleKeys.auth_middleNameLabel.tr(),
+                  label: AppAuthWords.middleNameLabel.tr,
                   controller: middleNameController,
                   validator: Validators.validateName,
                 ),
                 CustomTextField(
-                  label: LocaleKeys.auth_lastNameLabel.tr(),
+                  label:AppAuthWords.lastNameLabel.tr,
                   controller: lastNameController,
                   validator: Validators.validateName,
                 ),
                 CustomTextField(
-                  label: LocaleKeys.auth_phoneLabel.tr(),
+                  label: AppAuthWords.phoneLabel.tr,
                   keyboardType: TextInputType.phone,
                   controller: phoneController,
                   validator: Validators.validatePhone,
                 ),
                 CustomTextField(
-                  label: LocaleKeys.auth_emailLabel.tr(),
+                  label: AppAuthWords.emailLabel.tr,
                   keyboardType: TextInputType.emailAddress,
                   controller: emailController,
                   validator: Validators.validateEmail,
                 ),
                 CustomTextField(
-                  label: LocaleKeys.auth_passwordLabel.tr(),
+                  label: AppAuthWords.passwordLabel.tr,
                   isPassword: true,
                   controller: passwordController,
                   validator: Validators.validatePassword,
                 ),
                 CustomTextField(
-                  label: LocaleKeys.auth_confirmNewPasswordLabel.tr(),
+                  label: AppAuthWords.confirmNewPasswordLabel.tr,
                   isPassword: true,
                   validator: (value) {
                     return Validators.validatePasswordMatch(
@@ -113,7 +113,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 context.verticalSpace(24),
 
                 CustomButton(
-                  text: LocaleKeys.auth_registerButton.tr(),
+                  text: AppAuthWords.registerButton.tr,
                   onPressed: () {
                     if (!formKey.currentState!.validate()) {
                       return;
@@ -126,18 +126,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      LocaleKeys.auth_alreadyHaveAccount.tr(),
+                      AppAuthWords.alreadyHaveAccount.tr,
                       style: context.textTheme.labelLarge,
                     ),
                     GestureDetector(
                       onTap: () {
-                        Navigator.pushReplacementNamed(
-                          context,
-                          RoutesManager.login,
-                        );
+                        goToScreenPushNamedAndpop(screenNames: ScreenNames.login);
                       },
                       child: Text(
-                        LocaleKeys.auth_loginButton.tr(),
+                        AppAuthWords.loginButton.tr,
                         style: context.textTheme.labelLarge?.copyWith(
                           color: context.colors.secondary,
                           fontWeight: FontWeight.bold,

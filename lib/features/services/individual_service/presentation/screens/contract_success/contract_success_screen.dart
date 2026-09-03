@@ -1,14 +1,14 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/utils/routes_manager.dart';
-import 'package:exp_intern_app/core/widgets/custom_button.dart';
-import 'package:exp_intern_app/core/widgets/loader_custom.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/routes/routes.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/indiviual_sucess_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
 
-import '../../../../../../generated/locale_keys.g.dart';
+import '../../../../../../core/components/button/button.dart';
+import '../../../../../../core/components/loader_custom/loader_custom.dart';
+import '../../../../../../core/utility/all_app_words.dart';
 import 'contract_success_data.dart';
 
 class IndividualContractSuccessScreen extends StatefulWidget {
@@ -36,7 +36,7 @@ class _IndividualContractSuccessScreenState
         Scaffold(
           appBar: AppBar(
             title: Text(
-              LocaleKeys.hourly_service_contractSuccessTitle.tr(),
+              AppHourlyWords.contractSuccessTitle.tr,
               style: context.textTheme.titleLarge,
             ),
             centerTitle: true,
@@ -57,8 +57,7 @@ class _IndividualContractSuccessScreenState
 
                     final String requestNumber = data.requestNumber ?? '';
                     final String contractFinalPrice =
-                        data.contractFinalPrice?.toString() ??
-                        '0';
+                        data.contractFinalPrice?.toString() ?? '0';
                     final String note = data.paymentNote ?? '';
 
                     return Padding(
@@ -79,8 +78,7 @@ class _IndividualContractSuccessScreenState
                           context.verticalSpace(32),
 
                           Text(
-                            LocaleKeys.hourly_service_contractRegisteredSuccess
-                                .tr(),
+                            AppHourlyWords.contractRegisteredSuccess.tr,
                             textAlign: TextAlign.center,
                             style: context.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.bold,
@@ -90,7 +88,7 @@ class _IndividualContractSuccessScreenState
 
                           if (requestNumber.isNotEmpty) ...[
                             Text(
-                              '${LocaleKeys.hourly_service_contractNumberLabel.tr()} $requestNumber',
+                              '${AppHourlyWords.contractNumberLabel.tr} $requestNumber',
                               textAlign: TextAlign.center,
                               style: context.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
@@ -103,9 +101,7 @@ class _IndividualContractSuccessScreenState
                           ],
 
                           Text(
-                            LocaleKeys.hourly_service_contractValueLabel.tr(
-                              args: [contractFinalPrice],
-                            ),
+                            '${AppHourlyWords.contractValueLabel.tr} $contractFinalPrice',
                             textAlign: TextAlign.center,
                             style: context.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
@@ -116,15 +112,12 @@ class _IndividualContractSuccessScreenState
                           const Spacer(),
 
                           CustomButton(
-                            isOutlined: true,
-                            text: LocaleKeys.hourly_service_payToActivate.tr(
-                              args: [contractFinalPrice],
-                            ),
+                            // isOutlined: true,
+                            text:'${AppHourlyWords.payToActivate.tr} $contractFinalPrice',
                             onPressed: data.allowToPay!
                                 ? () {
-                                    Navigator.pushNamed(
-                                      context,
-                                      RoutesManager.payment,
+                                    goToScreen(
+                                      screenNames: ScreenNames.payment,
                                       arguments: data.requestId,
                                     );
                                   }
@@ -132,12 +125,10 @@ class _IndividualContractSuccessScreenState
                           ),
                           context.verticalSpace(12),
                           CustomButton(
-                            text: LocaleKeys.hourly_service_backToHome.tr(),
+                            text: AppHourlyWords.backToHome.tr,
                             onPressed: () {
-                              Navigator.pushNamedAndRemoveUntil(
-                                context,
-                                RoutesManager.main,
-                                (route) => false,
+                              goToWithRemoveRoute(
+                                screenNames: ScreenNames.main,
                               );
                             },
                           ),

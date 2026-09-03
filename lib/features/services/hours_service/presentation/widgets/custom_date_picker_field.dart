@@ -1,8 +1,8 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/generated/locale_keys.g.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
-import '../../../../../core/widgets/custom_date_picker.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../../core/components/custom_date_picker.dart';
+import '../../../../../core/utility/all_app_words.dart';
 
 class CustomDatePickerField extends StatelessWidget {
   final String label;
@@ -65,7 +65,7 @@ class CustomDatePickerField extends StatelessWidget {
           children: [
             Text(
               selectedDate ??
-                  LocaleKeys.hourly_service_selectDatePlaceholder.tr(),
+                  AppHourlyWords.selectDatePlaceholder.tr,
               style: context.textTheme.labelMedium?.copyWith(
                 color: selectedDate == null
                     ? context.colors.tertiary

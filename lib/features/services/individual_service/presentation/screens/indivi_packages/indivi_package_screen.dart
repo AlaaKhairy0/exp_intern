@@ -1,10 +1,12 @@
+import 'dart:convert';
+
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
-import 'package:exp_intern_app/core/local_storage/local_storage.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/widgets/loader_custom.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/select_package_post.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../../../core/components/loader_custom/loader_custom.dart';
+import '../../../../../../core/helper/local_storage_helper.dart';
 import '../../../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 import '../../../../hours_service/presentation/widgets/coupon_section.dart';
 import '../../../data/models/individual_packages_model.dart';
@@ -50,29 +52,29 @@ class _IndiviSelectPackageScreenState extends State<IndiviSelectPackageScreen> {
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
-                  NationalitiesSection(
-                    cubit: indiviPackagesData.resourceGroupCubit,
-                    onSelect: (item) {
-                      indivGlobalData.nationalityId = item.key;
-                      indiviPackagesData.resetPromotionCode();
-                      indiviPackagesData.getPricing();
-                    },
-                  ),
+                  // NationalitiesSection(
+                  //   cubit: indiviPackagesData.resourceGroupCubit,
+                  //   onSelect: (item) {
+                  //     indivGlobalData.nationalityId = item.key;
+                  //     indiviPackagesData.resetPromotionCode();
+                  //     indiviPackagesData.getPricing();
+                  //   },
+                  // ),
 
-                  context.verticalSpace(16),
+                  // context.verticalSpace(16),
 
-                  BlocBuilder<GenericCubit<String>, GenericState<String>>(
-                    bloc: indiviPackagesData.promotionCodeCubit,
-                    builder: (context, state) {
-                      return CouponSection(
-                        controller: indiviPackagesData.promotionCodeController,
-                        onApplyCoupon: () {
-                          indiviPackagesData.getPricing();
-                        },
-                        promotionDescription: state.data,
-                      );
-                    },
-                  ),
+                  // BlocBuilder<GenericCubit<String>, GenericState<String>>(
+                  //   bloc: indiviPackagesData.promotionCodeCubit,
+                  //   builder: (context, state) {
+                  //     return CouponSection(
+                  //       controller: indiviPackagesData.promotionCodeController,
+                  //       onApplyCoupon: () {
+                  //         indiviPackagesData.getPricing();
+                  //       },
+                  //       promotionDescription: state.data,
+                  //     );
+                  //   },
+                  // ),
 
                   context.verticalSpace(16),
 
@@ -104,14 +106,14 @@ class _IndiviSelectPackageScreenState extends State<IndiviSelectPackageScreen> {
 
                             return IndiviPackageCard(
                               package: packageItem,
-                              packageProperties:
-                                  fixedPackagesData?.packageProperties,
+                              jsonPackageProperties:
+                                  jsonDecode(fixedPackagesData?.packageProperties??''),
                               isInitiallyExpanded: false,
-                              onTap: () {
+                              onTap: () async {
                                 dynamicStepCubit.selectPackage(
                                   selectPackagePost: SelectPackagePost(
                                     pricingId: packageItem.id,
-                                    contactId: LocalStorage.getCrmUserId(),
+                                    contactId: await LocalStorage.getCrmUserId(),
                                   ),
                                 );
                               },

@@ -1,18 +1,20 @@
 import 'package:exp_intern_app/features/address/domain/repo/addresses_repo.dart';
 import 'package:exp_intern_app/features/dynamic_steps/controller/dynamic_steps.dart';
 import 'package:exp_intern_app/features/dynamic_steps/model/steps.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
-
-import '../../../core/constants/services_types.dart';
+import '../../../core/components/alert/custom_alert_child.dart';
 import '../../../core/cubits/generic_cubit/generic_cubit.dart';
 import '../../../core/cubits/loading_cubit/loading_cubit.dart';
-import '../../../core/widgets/custom_alert_child.dart';
-import '../../../core/widgets/custom_alert_message.dart';
-import '../../../core/widgets/request_item.dart' hide customAlertChild;
+import '../../../core/routes/routes.dart';
+import '../../../core/utility/enums.dart';
 import '../../address/data/models/saved_address_post.dart';
+import '../../services/hours_service/data/models/select_package_hourly_post.dart';
 import '../../services/hours_service/data/models/selected_package_model.dart';
+import '../../services/hours_service/domain/repo/hourly_contract_repo.dart';
+import '../../services/hours_service/presentation/data/hourly_global_data.dart';
 import '../../services/individual_service/data/models/ways_to_choose_emp.dart';
 import '../../services/individual_service/data/models/select_package_post.dart';
 import '../../services/individual_service/data/models/ways_to_choose_emp_status.dart';
@@ -25,8 +27,13 @@ part 'dynamic_step_state.dart';
 class DynamicStepCubit extends Cubit<DynamicStepState> {
   final IndividualContractRepo _individualContractRepo;
   final AddressesRepo _addressesRepo;
+  final HourlyContractRepo _hourlyContractRepo;
 
-  DynamicStepCubit(this._individualContractRepo,this._addressesRepo) : super(DynamicStepInitial());
+  DynamicStepCubit(
+    this._individualContractRepo,
+    this._addressesRepo,
+    this._hourlyContractRepo,
+  ) : super(DynamicStepInitial());
   final Loading loading = Loading();
   StepDetailsVm firstStep = StepDetailsVm();
   ActionStep actionStep = ActionStep();
@@ -79,18 +86,16 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
   savedAddressLocation({String? selectedLocationId}) async {
     loading.show;
     ActionStep? result;
-    if (serviceType == ServicesTypes.hoursService.toString()) {
-      // result = await HourlyContractController.savedAddressLocationAction(
-      //   stepId: firstStep.stepId,
-      //   savedAddressLocation: selectedLocationId,
-      //   hourlyServiceId: hourlyGlobalData.serviceId!,
-      // );
+    if (serviceType == ServiceType.hourlyServiceType) {
+      result = await _hourlyContractRepo.savedAddressLocationAction(
+        savedAddressLocation: selectedLocationId!,
+        hourlyServiceId: hourlyGlobalData.serviceId!,
+      );
     } else {
-      var response = await _individualContractRepo.savedAddressLocationAction(
+      result = await _individualContractRepo.savedAddressLocationAction(
         stepId: firstStep.stepId!,
         savedAddressLocation: selectedLocationId!,
       );
-      response.fold((l) => result = null, (r) => result = r);
     }
     loading.hide;
     if (result != null) {
@@ -102,25 +107,22 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
     loading.show;
     if (
     // serviceType == ServiceType.offerServiceType ||
-    serviceType == ServicesTypes.individualService.toString() ||
-        serviceType == ServicesTypes.hoursService.toString()) {
+    serviceType == ServiceType.individualServiceType ||
+        serviceType == ServiceType.hourlyServiceType) {
       // String? serviceId = hourlyGlobalData.serviceId;
       ActionStep? result;
       var response =
-      // serviceType == ServicesTypes.hoursService.toString()
-      //     ? await HourlyContractController.addNewSavedAddressAction(
-      //       saveAddressPost: saveAddressPost,
-      //       serviceId: serviceId,
-      //       stepId: firstStep.stepId,
-      //     )
-      //     :
-      await _addressesRepo.addNewAddress(
-        newAddress: saveAddressPost!,
-      );
-      response.fold((l) => result = null, (r) => result = r);
+          // serviceType == ServicesTypes.hoursService.toString()
+          //     ? await HourlyContractController.addNewSavedAddressAction(
+          //       saveAddressPost: saveAddressPost,
+          //       serviceId: serviceId,
+          //       stepId: firstStep.stepId,
+          //     )
+          //     :
+          await _addressesRepo.addNewAddress(newAddress: saveAddressPost!);
       loading.hide;
       if (result != null) {
-        checkResultAction(stepDetails: result!.stepDetailsVm!);
+        checkResultAction(stepDetails: result.stepDetailsVm!);
       }
     } else {
       // var result = await ContactAddressController.addNewSavedAddressFromProfile(
@@ -146,18 +148,17 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
       // }
     }
   }
+
   selectProfession({required String professionGroupId}) async {
     loading.show;
 
-    ActionStep? result;
-    var response = await _individualContractRepo.selectProfessionAction(
+    var result = await _individualContractRepo.selectProfessionAction(
       professionGroupId: professionGroupId,
     );
-    response.fold((l) => result = null, (r) => result = r);
     loading.hide;
     if (result != null) {
       checkResultAction(
-        stepDetails: result!.stepDetailsVm!,
+        stepDetails: result.stepDetailsVm!,
         args: professionGroupId,
       );
     }
@@ -166,32 +167,28 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
   selectNationality({required String resourceGroupId}) async {
     loading.show;
 
-    ActionStep? result;
-    var response = await _individualContractRepo.selectNationalityAction(
+    var result = await _individualContractRepo.selectNationalityAction(
       stepId: firstStep.stepId!,
       resourceGroupId: resourceGroupId,
     );
-    response.fold((l) => result = null, (r) => result = r);
 
     loading.hide;
     if (result != null) {
-      checkResultAction(stepDetails: result!.stepDetailsVm!);
+      checkResultAction(stepDetails: result.stepDetailsVm!);
     }
   }
 
   selectPackage({required SelectPackagePost selectPackagePost}) async {
     loading.show;
 
-    ActionStep? result;
-    var response = await _individualContractRepo.selectPackageAction(
+    var result = await _individualContractRepo.selectPackageAction(
       selectPackagePost: selectPackagePost,
     );
-    response.fold((l) => result = null, (r) => result = r);
 
     loading.hide;
 
     if (result != null) {
-      checkResultAction(stepDetails: result!.stepDetailsVm!);
+      checkResultAction(stepDetails: result.stepDetailsVm!);
     }
   }
 
@@ -203,44 +200,38 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
     required SelectPackagePost selectPackagePost,
   }) async {
     loading.show;
-    ActionStep? result;
-    var response = await _individualContractRepo.selectAndDeliverEmployee(
+    var result = await _individualContractRepo.selectAndDeliverEmployee(
       selectPackagePost: selectPackagePost,
     );
-    response.fold((l) => result = null, (r) => result = r);
 
     loading.hide;
     if (result != null) {
-      checkResultAction(stepDetails: result!.stepDetailsVm!);
+      checkResultAction(stepDetails: result.stepDetailsVm!);
     }
   }
 
   selectEmployee({required String employeeId}) async {
     loading.show;
-    ActionStep? result;
 
-    var response = await _individualContractRepo.selectEmployeeAction(
+    var result = await _individualContractRepo.selectEmployeeAction(
       employeeId: employeeId,
     );
-    response.fold((l) => result = null, (r) => result = r);
 
     loading.hide;
 
     if (result != null) {
-      checkResultAction(stepDetails: result!.stepDetailsVm!);
+      checkResultAction(stepDetails: result.stepDetailsVm!);
     }
   }
 
   contractDetailsPost() async {
     loading.show;
-    ActionStep? result;
 
-    var response = await _individualContractRepo.contractDetailsPostAction();
-    response.fold((l) => result = null, (r) => result = r);
+    var result = await _individualContractRepo.contractDetailsPostAction();
 
     loading.hide;
     if (result != null) {
-      checkResultAction(stepDetails: result!.stepDetailsVm!);
+      checkResultAction(stepDetails: result.stepDetailsVm!);
     }
   }
 
@@ -284,23 +275,16 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
   createContract() async {
     loading.show;
     ActionStep? result;
-    if (serviceType == ServicesTypes.individualService.toString()
-    // ||
-    // serviceType == ServiceType.offerServiceType
-    ) {
-      final response = await _individualContractRepo.createContractAction();
-      response.fold((l) => result = null, (r) => result = r);
-    } else if (serviceType == ServicesTypes.hoursService.toString()) {
-      // result = await HourlyContractController.createContractAction(
-      //   stepId: firstStep.stepId!,
-      // );
+    if (serviceType == ServiceType.individualServiceType ||
+        serviceType == ServiceType.offerServiceType) {
+      result = await _individualContractRepo.createContractAction();
+    } else if (serviceType == ServiceType.hourlyServiceType) {
+      result = await _hourlyContractRepo.createContractAction();
     }
     loading.hide;
     if (result != null) {
-      if (serviceType == ServicesTypes.individualService.toString()
-      // ||
-      // serviceType == ServiceType.offerServiceType
-      ) {
+      if (serviceType == ServiceType.individualServiceType ||
+          serviceType == ServiceType.offerServiceType) {
         // AppsFlyerData().appFlyerLogEvent(
         //   EventNames.createIndividualContract,
         //   {},
@@ -309,14 +293,14 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
         //   eventName: EventNames.createIndividualContract,
         //   eventValues: {},
         // );
-      } else if (serviceType == ServicesTypes.hoursService.toString()) {
+      } else if (serviceType == ServiceType.hourlyServiceType) {
         // AppsFlyerData().appFlyerLogEvent(EventNames.createHourlyContract, {});
         // FireBaseHandling.logEvent(
         //   eventName: EventNames.createHourlyContract,
         //   eventValues: {},
         // );
       }
-      checkResultAction(stepDetails: result!.stepDetailsVm!);
+      checkResultAction(stepDetails: result.stepDetailsVm!);
     }
   }
 
@@ -347,21 +331,21 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
     }
   }
 
-  // backPrev() async {
-  //   if (actionStep.stepDetailsVm!.stepKeyword?.toLowerCase() ==
-  //       "FirstStep".toLowerCase()) {
-  //     if (Navigator.canPop(Get.context!)) {
-  //       goBack();
-  //     } else {
-  //       goToWithRemoveRoute(screenNames: ScreenNames.introScreen);
-  //     }
-  //   } else if (actionStep.stepDetailsVm!.previousStepAction != null) {
-  //     await getStepDetailsByActionName(
-  //       serviceType: serviceType.toString(),
-  //       actionName: actionStep.stepDetailsVm!.previousStepAction,
-  //     );
-  //   }
-  // }
+  backPrev() async {
+    if (actionStep.stepDetailsVm!.stepKeyword?.toLowerCase() ==
+        "FirstStep".toLowerCase()) {
+      if (Navigator.canPop(Get.context!)) {
+        goBack();
+      } else {
+        // goToWithRemoveRoute(screenNames: ScreenNames.introScreen);
+      }
+    } else if (actionStep.stepDetailsVm!.previousStepAction != null) {
+      await getStepDetailsByActionName(
+        serviceType: serviceType.toString(),
+        actionName: actionStep.stepDetailsVm!.previousStepAction,
+      );
+    }
+  }
 
   getAlternativeStep({String? actionName, String? serviceType}) async {
     loading.show;
@@ -442,9 +426,10 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
         GenericCubit(data: UpdateDeliveryEmployeeStatus());
 
     loading.show;
-    final result = await _individualContractRepo.getWaysToChooseEmp();
+    final waysToChooseEmp = await _individualContractRepo.getWaysToChooseEmp();
     loading.hide;
-    result.fold((failure) {}, (waysToChooseEmp) {
+
+    if (waysToChooseEmp != null) {
       genericCubitDeliveryEmployee.update(data: waysToChooseEmp);
       customAlertChild(
         context: Get.context!,
@@ -455,7 +440,7 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
           genericCubitChooseWorker: genericCubitChooseWorker,
         ),
       );
-    });
+    }
   }
 
   // unAvailableEmployee(StepDetailsVm stepDetails) {
@@ -490,41 +475,39 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
   // }
 
   /// HOURLY STEPS
-  // selectPackagePricingHourly({
-  //   required SelectPackageHourlyPost selectPackageHourlyPost,
-  //   String? stepId,
-  // }) async {
-  //   loading.show;
-  //
-  //   var result = await HourlyContractController.selectPackage(
-  //     selectPackageHourlyPost: selectPackageHourlyPost,
-  //     stepId: stepId,
-  //   );
-  //   loading.hide;
-  //
-  //   if (result != null) {
-  //     checkResultAction(
-  //       stepDetails: result.stepDetailsVm!,
-  //       args: selectPackageHourlyPost,
-  //     );
-  //   }
-  // }
+  selectPackagePricingHourly({
+    required SelectPackageHourlyPost selectPackageHourlyPost,
+  }) async {
+    loading.show;
 
-  // selectFixedHourlyPackage({required String selectedPricingId}) async {
-  //   loading.show;
-  //
-  //   ActionStep? result = await HourlyContractController.getNextFixedPackage(
-  //     stepId: firstStep.stepId,
-  //     selectedPricingId: selectedPricingId,
-  //   );
-  //
-  //   loading.hide;
-  //
-  //   if (result != null) {
-  //     checkResultAction(stepDetails: result.stepDetailsVm!);
-  //   }
-  // }
-  //
+    var result = await _hourlyContractRepo.selectPackage(
+      selectPackageHourlyPost: selectPackageHourlyPost,
+    );
+    loading.hide;
+
+    if (result != null) {
+      checkResultAction(
+        stepDetails: result.stepDetailsVm!,
+        args: selectPackageHourlyPost,
+      );
+    }
+  }
+
+  selectFixedHourlyPackage({required String selectedPricingId}) async {
+    loading.show;
+
+    ActionStep? result = await _hourlyContractRepo.getNextFixedPackage(
+      // stepId: firstStep.stepId,
+      selectedPricingId: selectedPricingId,
+    );
+
+    loading.hide;
+
+    if (result != null) {
+      checkResultAction(stepDetails: result.stepDetailsVm!);
+    }
+  }
+
   // nextExpectedVisits({required String postponedDates}) async {
   //   loading.show;
   //   ActionStep? result = await HourlyContractController.expectedVisits(
@@ -611,22 +594,19 @@ class DynamicStepCubit extends Cubit<DynamicStepState> {
   // }
 }
 
-void reDirectToScreen({
+reDirectToScreen({
   required String? stepAction,
   dynamic args,
   required bool isFirstStep,
   required bool removeAllRoute,
 }) {
-  if (stepAction == null) return;
-
   if (removeAllRoute) {
-    Get.offAllNamed(stepAction, arguments: args);
+    goToWithRemoveRoute(screenNames: stepAction!, arguments: args);
     return;
   }
-
   if (isFirstStep) {
-    Get.toNamed(stepAction, arguments: args);
+    goToScreen(screenNames: stepAction!, arguments: args);
   } else {
-    Get.offNamed(stepAction, arguments: args);
+    goToScreenpopAndPushNamed(screenNames: stepAction!, arguments: args);
   }
 }

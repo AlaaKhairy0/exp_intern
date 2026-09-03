@@ -1,10 +1,10 @@
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/widgets/custom_button.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/skills_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../../../core/components/button/button.dart';
 import '../employees_data.dart';
 
 class EmployeeFilterDialogContent extends StatelessWidget {
@@ -196,7 +196,7 @@ class EmployeeFilterDialogContent extends StatelessWidget {
             Expanded(
               child: CustomButton(
                 text: 'مسح الخيارات',
-                isOutlined: true,
+                // isOutlined: true,
                 onPressed: () {
                   employeesData.resetItemFilter();
                   // employeesData.getSkillsEmployeeCubit.update(
