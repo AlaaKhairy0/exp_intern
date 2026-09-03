@@ -11,10 +11,11 @@ class ContractDetailsData {
 
   Future<void> initData() async {
     loading.show;
-    final result = await _repo.getContractDetails();
-    result.fold((failure) {}, (contractDetails) {
+    final contractDetails = await _repo.getContractDetails();
+    if (contractDetails != null) {
       contractDetailsCubit.update(data: contractDetails);
-    });
+    }
+
     loading.hide;
   }
 }

@@ -1,11 +1,11 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/utils/routes_manager.dart';
-import 'package:exp_intern_app/core/utils/validators.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/widgets/custom_button.dart';
-import '../../../../core/widgets/custom_text_field.dart';
-import '../../../../generated/locale_keys.g.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../core/components/button/button.dart';
+import '../../../../core/components/text_filed/text_filed_custom.dart';
+import '../../../../core/routes/routes.dart';
+import '../../../../core/utility/all_app_words.dart';
+import '../../../../core/utility/validators.dart';
 import '../widgets/app_logo.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
@@ -51,14 +51,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 context.verticalSpace(24),
 
                 Text(
-                  LocaleKeys.auth_resetPasswordTitle.tr(),
+                  AppAuthWords.resetPasswordTitle.tr,
                   style: context.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 context.verticalSpace(6),
                 Text(
-                  '${LocaleKeys.auth_resetPasswordSubtitle.tr()} ${widget.phoneNumber}',
+                  '${ AppAuthWords.resetPasswordSubtitle.tr} ${widget.phoneNumber}',
                   style: context.textTheme.labelLarge?.copyWith(
                     color: context.colors.tertiary,
                   ),
@@ -66,7 +66,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ),
                 context.verticalSpace(32),
                 CustomTextField(
-                  label: LocaleKeys.auth_otpLabel.tr(),
+                  label:  AppAuthWords.otpLabel.tr,
                   keyboardType: TextInputType.number,
                   controller: otpController,
                   textInputAction: TextInputAction.next,
@@ -84,7 +84,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   alignment: WrapAlignment.center,
                   children: [
                     Text(
-                      LocaleKeys.auth_didNotReceiveCode.tr(),
+                      AppAuthWords.didNotReceiveCode.tr,
                       style: context.textTheme.labelLarge,
                     ),
 
@@ -95,7 +95,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         GestureDetector(
                           onTap: () {},
                           child: Text(
-                            LocaleKeys.auth_resendCodeAfter.tr(),
+                            AppAuthWords.resendCodeAfter.tr,
                             style: context.textTheme.labelLarge?.copyWith(
                               color: context.colors.secondary,
                               fontWeight: FontWeight.bold,
@@ -121,7 +121,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 context.verticalSpace(16),
 
                 CustomTextField(
-                  label: LocaleKeys.auth_newPasswordLabel.tr(),
+                  label:  AppAuthWords.newPasswordLabel.tr,
                   isPassword: true,
                   controller: newPasswordController,
                   textInputAction: TextInputAction.next,
@@ -129,7 +129,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ),
 
                 CustomTextField(
-                  label: LocaleKeys.auth_confirmNewPasswordLabel.tr(),
+                  label:  AppAuthWords.confirmNewPasswordLabel.tr,
                   isPassword: true,
                   controller: confirmPasswordController,
                   textInputAction: TextInputAction.done,
@@ -143,16 +143,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 context.verticalSpace(32),
 
                 CustomButton(
-                  text: LocaleKeys.auth_loginButton.tr(),
+                  text:  AppAuthWords.loginButton.tr,
 
                   onPressed: () {
                     if (!formKey.currentState!.validate()) {
                       return;
                     }
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      RoutesManager.login,
-                      (route) => false,
+                    goToWithRemoveRoute(
+                      screenNames: ScreenNames.login,
                     );
                   },
                 ),

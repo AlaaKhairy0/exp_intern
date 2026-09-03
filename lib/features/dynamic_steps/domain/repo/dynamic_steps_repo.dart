@@ -1,15 +1,12 @@
-import 'package:dartz/dartz.dart';
-
-import '../../../../core/network/error/failure.dart';
-import '../../data/models/dynamic_step_model.dart';
+import '../../model/steps.dart';
 
 abstract class DynamicStepsRepository {
-  Future<Either<Failure, DynamicStepModel>> getFirstStep({
-    required int serviceType,
+  Future<StepDetailsVm?> getFirstStep({
+    required String serviceType,
     required String serviceId,
   });
 
-  Future<Either<Failure, DynamicStepModel>> executeStepAction({
+  Future<ActionStep?> executeStepAction({
     required String controller,
     required String action,
     required String httpMethod,
@@ -17,7 +14,7 @@ abstract class DynamicStepsRepository {
     dynamic body,
   });
 
-  Future<Either<Failure, DynamicStepModel>> getStepDetailsByActionName({
+  Future<StepDetailsVm?> getStepDetailsByActionName({
     required int serviceType,
     required String stepId,
     required String actionName,

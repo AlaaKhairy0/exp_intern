@@ -10,10 +10,10 @@ class ContractSuccessData{
   GenericCubit<IndividualSuccessModel> contractSuccessCubit = GenericCubit();
   Future<void> initData() async {
     loading.show;
-    final result = await _repo.getIndividualSuccess();
-    result.fold((f){}, (success){
+    final success = await _repo.getIndividualSuccess();
+    if(success !=null) {
       contractSuccessCubit.update(data: success);
-    });
+    }
     loading.hide;
   }
 }

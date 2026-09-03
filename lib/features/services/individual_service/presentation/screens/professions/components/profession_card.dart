@@ -1,5 +1,6 @@
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/utility/app_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/profession_model.dart';
 
 class ProfessionCard extends StatelessWidget {
@@ -16,10 +17,10 @@ class ProfessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color backgroundColor = context.colors.surface;
+    final Color backgroundColor = AppColors.white;
     final Color borderColor = isSelected
-        ? context.colors.onSurface
-        : context.colors.tertiary.withOpacity(0.5);
+        ? AppColors.mainColor
+        : AppColors.grey;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -47,7 +48,7 @@ class ProfessionCard extends StatelessWidget {
                       textAlign: TextAlign.right,
                       style: context.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: context.colors.onBackground,
+                        color: AppColors.black,
                       ),
                     ),
                     if (profession.description != null &&
@@ -74,8 +75,8 @@ class ProfessionCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isSelected
-                        ? context.colors.onSurface
-                        : context.colors.tertiary,
+                        ? AppColors.mainColor
+                        : AppColors.grey,
                     width: 1.5,
                   ),
                 ),
@@ -84,7 +85,7 @@ class ProfessionCard extends StatelessWidget {
                   child: Icon(
                     Icons.check_rounded,
                     size: 16,
-                    color: context.colors.onSurface,
+                    color: AppColors.mainColor,
                   ),
                 )
                     : null,

@@ -1,10 +1,10 @@
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/widgets/custom_button.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/Indiv_employee_item.dart';
 import 'package:exp_intern_app/features/services/individual_service/presentation/screens/data/indiv_global_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../../../core/components/button/button.dart';
 import '../../../../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 
 class EmployeeDetailsDialogContent extends StatelessWidget {
@@ -164,8 +164,7 @@ class EmployeeDetailsDialogContent extends StatelessWidget {
                     employeeId: employee.employeeId ?? '',
                   );
                 },
-            isOutlined: true,
-            width: context.widthPct(.6),
+            // isOutlined: true,
           ),
         ],
       ),

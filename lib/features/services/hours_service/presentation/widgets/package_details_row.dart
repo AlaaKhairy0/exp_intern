@@ -1,5 +1,6 @@
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
 
 class PackageDetailRow extends StatelessWidget {
   final String label;
@@ -29,7 +30,7 @@ class PackageDetailRow extends StatelessWidget {
           TableRow(
             children: [
               Text(
-                '$label:  ',
+                '${label.tr}:  ',
                 style: context.textTheme.labelSmall?.copyWith(
                   color: context.colors.onSurface.withOpacity(.55),
                 ),

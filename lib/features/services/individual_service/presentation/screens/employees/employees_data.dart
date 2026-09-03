@@ -1,13 +1,11 @@
 import 'package:exp_intern_app/core/cubits/generic_cubit/generic_cubit.dart';
 import 'package:exp_intern_app/core/cubits/loading_cubit/loading_cubit.dart';
 import 'package:exp_intern_app/core/di/injection.dart';
+import 'package:exp_intern_app/core/routes/routes.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/Indiv_employee_item.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/skills_filter.dart';
 import 'package:exp_intern_app/features/services/individual_service/domain/repo/individual_contract_repo.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
-import '../../../../../../core/utils/routes_manager.dart';
 import '../../../data/models/indiv_employee_filtter.dart';
 
 class EmployeesData {
@@ -27,46 +25,43 @@ class EmployeesData {
   initData() async {
     loading.show;
     pageNum++;
-    final result = await _repo.getAvailableEmployees(
+    final availableEmployees = await _repo.getAvailableEmployees(
       pageSize: pageSize,
       pageNum: pageNum,
     );
-    result.fold(
-      (failure) {
-        pageNum--;
-      },
-      (availableEmployees) {
-        if (pageNum > 1) {
-          availableEmployeesCubit.state.data?.model?.addAll(
-            availableEmployees.model as List<EmployeeInfo>,
-          );
-          if (availableEmployees.totalCount !=
-              availableEmployeesCubit.state.data?.model?.length) {
-            loadMore = true;
-          } else {
-            loadMore = false;
-          }
-          availableEmployeesCubit.update(
-            data: availableEmployeesCubit.state.data!,
-          );
+
+    if (availableEmployees != null) {
+      if (pageNum > 1) {
+        availableEmployeesCubit.state.data?.model?.addAll(
+          availableEmployees.model as List<EmployeeInfo>,
+        );
+        if (availableEmployees.totalCount !=
+            availableEmployeesCubit.state.data?.model?.length) {
+          loadMore = true;
         } else {
-          if (availableEmployees.totalCount !=
-              availableEmployees.model?.length) {
-            loadMore = true;
-          }
-          availableEmployeesCubit.update(data: availableEmployees);
-          getSkillsEmployee();
+          loadMore = false;
         }
-      },
-    );
+        availableEmployeesCubit.update(
+          data: availableEmployeesCubit.state.data!,
+        );
+      } else {
+        if (availableEmployees.totalCount != availableEmployees.model?.length) {
+          loadMore = true;
+        }
+        availableEmployeesCubit.update(data: availableEmployees);
+        getSkillsEmployee();
+      }
+    } else {
+      pageNum--;
+    }
     loading.hide;
   }
 
   getSkillsEmployee() async {
-    final result = await _repo.getSkillsEmployee();
-    result.fold((f) {}, (skills) {
+    final skills = await _repo.getSkillsEmployee();
+    if (skills != null) {
       getSkillsEmployeeCubit.update(data: skills);
-    });
+    }
   }
 
   applyFilter(BuildContext context) {
@@ -74,9 +69,8 @@ class EmployeesData {
     indivEmployeeFilter.experienceTypes = getExperienceTypesCubit.state.data;
     indivEmployeeFilter.religionTypes = getReligionTypesCubit.state.data;
     indivEmployeeFilter.skills = skillsId;
-    Navigator.pushNamed(
-      context,
-      RoutesManager.indiviFilteredEmployees,
+    goToScreen(
+      screenNames: ScreenNames.indiviFilteredEmployees,
       arguments: indivEmployeeFilter,
     );
   }
@@ -85,10 +79,8 @@ class EmployeesData {
     getMarriedTypeCubit.update(data: null);
     getExperienceTypesCubit.update(data: null);
     getReligionTypesCubit.update(data: null);
-    skillsId =[];
-    getSkillsEmployeeCubit.update(
-      data: getSkillsEmployeeCubit.state.data,
-    );
+    skillsId = [];
+    getSkillsEmployeeCubit.update(data: getSkillsEmployeeCubit.state.data);
   }
 }
 

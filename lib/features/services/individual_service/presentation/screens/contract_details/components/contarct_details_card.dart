@@ -1,59 +1,68 @@
-import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/widgets/package_details_row.dart';
 import 'package:exp_intern_app/features/services/individual_service/data/models/Individual_package_details.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../../../core/base/property_meta_data.dart';
-import '../../../../../../../core/widgets/dynamic_property_text.dart';
+import '../../../../../../../core/models/properties_package.dart';
 
 class ContractDetailsCard extends StatelessWidget {
   final IndivPackageDetails? details;
+  final Map<String, dynamic>? jsonPackageProperties;
 
   const ContractDetailsCard({
     super.key,
     this.details,
+    this.jsonPackageProperties,
   });
 
   @override
   Widget build(BuildContext context) {
-    final Map<String, dynamic> packageMap =
-        details?.packageDetails?.toJson() ?? {};
+    final packageData = details?.packageDetails;
+    final Map<String, dynamic> packageMap = packageData?.toJson() ?? {};
 
-    Map<String, dynamic> propertiesJson = {};
-    if (details?.packageDisplayProperties != null && details!.packageDisplayProperties!.isNotEmpty) {
-      try {
-        propertiesJson = jsonDecode(details!.packageDisplayProperties!);
-      } catch (_) {}
+    final propertiesToUse = jsonPackageProperties ?? details?.parsedPackageProperties;
+
+    List<Properties> propList = [];
+    if (propertiesToUse != null) {
+      propertiesToUse.forEach((key, value) {
+        if (key == "packagePriceAfterDiscount" &&
+            (packageData?.discount == 0.0 || packageData?.discount == null)) {
+          // Skip
+        } else if (packageMap.containsKey(key) && packageMap[key] != null) {
+          propList.add(
+            Properties(
+              key: key,
+              value: packageMap[key].toString(),
+              type: value['type']?.toString() ?? '',
+            ),
+          );
+        }
+      });
     }
 
     List<Widget> dynamicDetailsRows = [];
-    propertiesJson.forEach((key, value) {
-      if (packageMap.containsKey(key) && packageMap[key] != null) {
-        final metadata = PropertyMetadata.fromJson(
-          value as Map<String, dynamic>,
-        );
+    for (var prop in propList) {
+      final String val = prop.value!;
 
-        dynamicDetailsRows.add(
-          PackageDetailRow(
-            label: key.tr(),
-            value: '',
-            isHighlight: metadata.style?.isBold ?? false,
-            customValueWidget: DynamicPropertyText(
-              rawValue: packageMap[key],
-              metadata: metadata,
-              maxLines: 3,
-              defaultStyle: context.textTheme.bodyMedium?.copyWith(
-                color: context.colors.primary,
-                fontWeight: FontWeight.w600,
-              ) ??
-                  const TextStyle(),
+      // تجنب طباعة القيم الخالية أو الصفريّة
+      if (val == "null" || val == "0" || val == "0.0") continue;
+
+      dynamicDetailsRows.add(
+        PackageDetailRow(
+          label: prop.key!, // يمكنك استخدام AppPricingWords لترجمة المفاتيح
+          value: '',
+          isHighlight: false,
+          customValueWidget: Text(
+            prop.type == "percentage" ? "$val%" : val,
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.colors.primary,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        );
-      }
-    });
+        ),
+      );
+    }
 
     return Container(
       decoration: BoxDecoration(

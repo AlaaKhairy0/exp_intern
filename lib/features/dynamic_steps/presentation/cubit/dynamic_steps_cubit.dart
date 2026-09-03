@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import '../../../../core/base/request_status_enum.dart';
+import '../../../../core/utility/request_status_enum.dart';
 import '../../domain/repo/dynamic_steps_repo.dart';
 import 'dynamic_steps_state.dart';
 
@@ -9,10 +9,10 @@ class DynamicStepsCubit extends Cubit<DynamicStepsState> {
   final DynamicStepsRepository _dynamicStepsRepository;
 
   DynamicStepsCubit(this._dynamicStepsRepository)
-    : super(const DynamicStepsState());
+      : super(const DynamicStepsState());
 
   Future<void> getFirstStep({
-    required int serviceType,
+    required String serviceType,
     required String serviceId,
   }) async {
     emit(state.copyWith(getStepStatus: RequestStatus.loading));
@@ -22,25 +22,22 @@ class DynamicStepsCubit extends Cubit<DynamicStepsState> {
       serviceId: serviceId,
     );
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            getStepStatus: RequestStatus.error,
-            errorMessage: failure.message,
-          ),
-        );
-      },
-      (firstStepData) {
-        emit(
-          state.copyWith(
-            getStepStatus: RequestStatus.success,
-            currentStepData: firstStepData,
-            errorMessage: null,
-          ),
-        );
-      },
-    );
+    if (result != null) {
+      emit(
+        state.copyWith(
+          getStepStatus: RequestStatus.success,
+          currentStepData: result,
+          errorMessage: null,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          getStepStatus: RequestStatus.error,
+          errorMessage: 'فشل في جلب البيانات',
+        ),
+      );
+    }
   }
 
   Future<void> executeStepAction({
@@ -60,25 +57,22 @@ class DynamicStepsCubit extends Cubit<DynamicStepsState> {
       body: body,
     );
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            getStepStatus: RequestStatus.error,
-            errorMessage: failure.message,
-          ),
-        );
-      },
-      (nextStepData) {
-        emit(
-          state.copyWith(
-            getStepStatus: RequestStatus.success,
-            currentStepData: nextStepData,
-            errorMessage: null,
-          ),
-        );
-      },
-    );
+    if (result != null) {
+      emit(
+        state.copyWith(
+          getStepStatus: RequestStatus.success,
+          currentStepData: result,
+          errorMessage: null,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          getStepStatus: RequestStatus.error,
+          errorMessage: 'فشل في تنفيذ الخطوة',
+        ),
+      );
+    }
   }
 
   Future<void> getStepDetailsByActionName({
@@ -94,25 +88,22 @@ class DynamicStepsCubit extends Cubit<DynamicStepsState> {
       stepId: stepId,
     );
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            getStepStatus: RequestStatus.error,
-            errorMessage: failure.message,
-          ),
-        );
-      },
-      (stepByActionName) {
-        emit(
-          state.copyWith(
-            getStepStatus: RequestStatus.success,
-            currentStepData: stepByActionName,
-            errorMessage: null,
-          ),
-        );
-      },
-    );
+    if (result != null) {
+      emit(
+        state.copyWith(
+          getStepStatus: RequestStatus.success,
+          currentStepData: result,
+          errorMessage: null,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          getStepStatus: RequestStatus.error,
+          errorMessage: 'فشل في جلب تفاصيل الخطوة',
+        ),
+      );
+    }
   }
 
   void resetStatus() {

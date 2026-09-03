@@ -1,14 +1,13 @@
-import 'package:dio/dio.dart';
-import 'package:exp_intern_app/core/network/api_endpoints.dart';
+import 'dart:convert';
 import 'package:injectable/injectable.dart';
-import '../../../../core/base/base_response_model.dart';
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/network/error/data_source_error_handler.dart';
+import '../../../../core/services/app_services.dart';
+
+import '../../../../core/utility/api_endpoints.dart';
 import '../models/login_model.dart';
 import '../models/login_response_model.dart';
 
 abstract class AuthRemoteDataSource {
-  Future<BaseResponseModel<UserData>> login({
+  Future<UserData?> login({
     required String userName,
     required String password,
     bool? rememberMe,
@@ -17,34 +16,29 @@ abstract class AuthRemoteDataSource {
 
 @LazySingleton(as: AuthRemoteDataSource)
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  final DioClient _dioClient;
-
-  AuthRemoteDataSourceImpl(this._dioClient);
-
   @override
-  Future<BaseResponseModel<UserData>> login({
+  Future<UserData?> login({
     required String userName,
     required String password,
     bool? rememberMe,
   }) async {
-    return remoteDataSourceHandler(() async {
-      final requestModel = LoginModel(
-        userName: userName,
-        password: password,
-        rememberMe: rememberMe,
-      );
+    final requestModel = LoginModel(
+      userName: userName,
+      password: password,
+      rememberMe: rememberMe,
+    );
 
-      final response = await _dioClient.post(
-        ApiEndpoints.login,
-        data: requestModel.toJson(),
-        options: Options(extra: {'requiresAuth': false}),
-      );
+    final responseData = await AppService.callService(
+      actionType: ActionType.post,
+      apiName: ApiEndpoints.login,
+      body: requestModel.toJson(),
+    );
 
-      return BaseResponseModel<UserData>.fromJson(
-        response.data,
+    if (responseData != null) {
+      final Map<String, dynamic> parsedJson = json.decode(responseData);
+      return UserData.fromJson(parsedJson);
+    }
 
-        (json) => UserData.fromJson(json),
-      );
-    });
+    return null;
   }
 }

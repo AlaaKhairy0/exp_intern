@@ -1,8 +1,8 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/generated/locale_keys.g.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/utility/all_app_words.dart';
 import 'package:flutter/material.dart';
-import '../../../../../core/widgets/custom_text_field.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../../core/components/text_filed/text_filed_custom.dart';
 
 class CouponSection extends StatelessWidget {
   final TextEditingController controller;
@@ -22,8 +22,8 @@ class CouponSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CustomTextField(
-          label: LocaleKeys.hourly_service_couponLabel.tr(),
-          hint: LocaleKeys.hourly_service_couponHint.tr(),
+          label: AppHourlyWords.couponLabel.tr,
+          hint: AppHourlyWords.couponHint.tr,
           labelStyle: context.textTheme.titleMedium?.copyWith(
             color: context.colors.onSurface,
             fontWeight: FontWeight.w500,
@@ -45,7 +45,7 @@ class CouponSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
               child: Text(
-                LocaleKeys.hourly_service_applyCouponButton.tr(),
+                AppHourlyWords.applyCouponButton.tr,
                 style: context.textTheme.labelSmall?.copyWith(
                   color: context.colors.onPrimary,
                 ),

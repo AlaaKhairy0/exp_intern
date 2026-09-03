@@ -1,7 +1,7 @@
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utility/app_theme.dart';
 
 class AddressCard extends StatelessWidget {
   final String address;
@@ -22,12 +22,12 @@ class AddressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color backgroundColor = isAvailable
-        ? context.colors.surface
-        : context.colors.tertiary.withOpacity(.1);
+        ? AppColors.white
+        : AppColors.grey;
 
     final Color borderColor = isSelected
-        ? context.colors.onSurface
-        : context.colors.tertiary;
+        ? AppColors.mainColor
+        : AppColors.black;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -69,7 +69,7 @@ class AddressCard extends StatelessWidget {
                           availabilityMessage ??
                               'لا يمكن خدمتكم في هذا العنوان',
                           style: context.textTheme.labelMedium?.copyWith(
-                            color: AppColors.error,
+                            color: AppColors.red,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -85,8 +85,8 @@ class AddressCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isSelected
-                        ? context.colors.onSurface
-                        : context.colors.tertiary,
+                        ? AppColors.mainColor
+                        : AppColors.black,
                     width: 2,
                   ),
                 ),

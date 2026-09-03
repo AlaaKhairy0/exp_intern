@@ -39,6 +39,9 @@ class SelectedPackageModel {
   final num? vatAmount;
   final num? finalPrice;
   final List<PromotionOfferModel>? promotionOfferList;
+  dynamic totalPromotionDiscountAmount;
+  dynamic packagePriceAfterPackageDiscountWithVat;
+  bool? state;
 
   SelectedPackageModel({
     this.selectedHourlyPricingId,
@@ -81,13 +84,16 @@ class SelectedPackageModel {
     this.vatAmount,
     this.finalPrice,
     this.promotionOfferList,
+    this.totalPromotionDiscountAmount,
+    this.packagePriceAfterPackageDiscountWithVat,
+    this.state = false,
   });
 
   factory SelectedPackageModel.fromJson(Map<String, dynamic> json) {
     return SelectedPackageModel(
       selectedHourlyPricingId: json['selectedHourlyPricingId'],
-      displayName: json['displayName'],
-      serviceId: json['serviceId'],
+      displayName: json['displayName'] ?? json['packageDisplayName'],
+      serviceId: json['serviceId'] as String?,
       resourceGroupId: json['resourceGroupId'],
       resourceGroupName: json['resourceGroupName'],
       employeeNumber: json['employeeNumber'],
@@ -109,10 +115,12 @@ class SelectedPackageModel {
       visitHours: json['visitHours'],
       isAvailable: json['isAvaliable'],
       packagePrice: json['packagePrice'],
-      totalPriceWithVatBeforePromotion: json['totalPriceWithVatBeforePromotion'],
+      totalPriceWithVatBeforePromotion:
+          json['totalPriceWithVatBeforePromotion'],
       packagePercentDiscount: json['packagePercentDiscount'],
       packageDiscountAmount: json['packageDiscountAmount'],
-      packagePriceAfterPackageDiscount: json['packagePriceAfterPackageDiscount'],
+      packagePriceAfterPackageDiscount:
+          json['packagePriceAfterPackageDiscount'],
       promotionTotalDiscountAmount: json['promotionTotalDiscountAmount'],
       promotionTotalDiscountPercent: json['promotionTotalDiscountPercent'],
       totalDiscountPercent: json['totalDiscountPercent'],
@@ -128,11 +136,16 @@ class SelectedPackageModel {
       finalPrice: json['finalPrice'],
       promotionOfferList: json['promotionOfferList'] != null
           ? List<PromotionOfferModel>.from(
-        json['promotionOfferList'].map((x) => PromotionOfferModel.fromJson(x)),
-      )
+              json['promotionOfferList'].map(
+                (x) => PromotionOfferModel.fromJson(x),
+              ),
+            )
           : null,
+      totalPromotionDiscountAmount: json["totalPromotionDiscountAmount"] ?? 0,
+      packagePriceAfterPackageDiscountWithVat: json["packagePriceAfterPackageDiscountWithVat"],
     );
   }
+
   Map<String, dynamic> toJson() {
     return {
       'selectedHourlyPricingId': selectedHourlyPricingId,
@@ -174,6 +187,9 @@ class SelectedPackageModel {
       'vatAmount': vatAmount,
       'finalPrice': finalPrice,
       'promotionState': promotionState?.promotionName,
+      "totalPromotionDiscountAmount": totalPromotionDiscountAmount,
+      "packagePriceAfterPackageDiscountWithVat":
+      packagePriceAfterPackageDiscountWithVat,
     };
   }
 }

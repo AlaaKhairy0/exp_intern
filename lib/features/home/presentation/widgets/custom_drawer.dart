@@ -1,10 +1,13 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/local_storage/local_storage.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
-import 'package:exp_intern_app/core/utils/routes_manager.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/utility/all_app_words.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../generated/locale_keys.g.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../core/helper/lang.dart';
+import '../../../../core/helper/local_store.dart';
+import '../../../../core/routes/routes.dart';
+import '../../../../core/utility/app_setting.dart';
+import '../../../../core/utility/app_theme.dart';
+import '../../../../core/utility/local_storge_key.dart';
 import 'drawer_item_tile.dart';
 import 'wallet_balance_card.dart';
 
@@ -13,7 +16,6 @@ class CustomSideDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Drawer(
@@ -44,57 +46,55 @@ class CustomSideDrawer extends StatelessWidget {
                 child: Column(
                   children: [
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_dashboard.tr(),
+                      title: AppDrawerWords.dashboard.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_notifications.tr(),
+                      title: AppDrawerWords.notifications.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_myContracts.tr(),
+                      title: AppDrawerWords.myContracts.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_myOrders.tr(),
+                      title:AppDrawerWords.myOrders.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_individualOrders.tr(),
+                      title: AppDrawerWords.individualOrders.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_myVisits.tr(),
+                      title: AppDrawerWords.myVisits.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_supportTickets.tr(),
+                      title: AppDrawerWords.supportTickets.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_contactUs.tr(),
+                      title: AppDrawerWords.contactUs.tr,
                       onTap: () {},
                     ),
                     DrawerItemTile(
                       title: isArabic ? 'English' : 'العربية',
                       onTap: () async {
                         if (isArabic) {
-                          await context.setLocale(const Locale('en'));
+                          await Lang.changeLang(Locale('en'));
                         } else {
-                          await context.setLocale(const Locale('ar'));
+                          await Lang.changeLang(Locale('ar'));
+
                         }
                       },
                     ),
                     DrawerItemTile(
-                      title: LocaleKeys.drawer_logout.tr(),
-                      textColor: AppColors.error,
+                      title: AppDrawerWords.logout.tr,
+                      textColor: AppColors.red,
                       onTap: () {
-                        Navigator.pushNamedAndRemoveUntil(
-                          context,
-                          RoutesManager.login,
-                          (route) => false,
-                        );
-                        LocalStorage.clearAllData();
+                        goToWithRemoveRoute(screenNames: ScreenNames.login);
+                        AppLocalStore.removeString(LocalStoreNames.userData);
+                        AppLocalStore.removeString(LocalStoreNames.appToken);
                       },
                     ),
                   ],
@@ -103,18 +103,18 @@ class CustomSideDrawer extends StatelessWidget {
             ),
 
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              color: context.colors.tertiary.withOpacity(.16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              color: AppColors.kGrey2Color,
               child: Row(
                 spacing: 4,
                 children: [
                   Text(
-                    LocaleKeys.drawer_darkMode.tr(),
+                    AppDrawerWords.darkMode.tr,
                     style: context.textTheme.labelLarge,
                   ),
                   Switch(
                     thumbIcon: WidgetStatePropertyAll(
-                      Icon(!isDark ? Icons.sunny : Icons.dark_mode_outlined),
+                      Icon(!isDark ? Icons.sunny : Icons.dark_mode_outlined,color: AppColors.white,),
                     ),
                     value: isDark,
                     onChanged: (value) {},

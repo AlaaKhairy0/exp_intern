@@ -1,10 +1,10 @@
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart' hide ContextExtensionss;
+import '../../../../../../../../core/components/alert/custom_alert_message.dart';
+import '../../../../../../../../core/components/button/button.dart';
 import '../../../../../../../../core/cubits/generic_cubit/generic_cubit.dart';
-import '../../../../../../../../core/widgets/custom_alert_message.dart';
-import '../../../../../../../../core/widgets/custom_button.dart';
 import '../../../../../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 import '../../../../../../../dynamic_steps/model/steps.dart';
 import '../../../../../data/models/alert_class.dart';
@@ -109,7 +109,7 @@ class ChooseWorker extends StatelessWidget {
                     if (chooseWorkerList[0].display! && chooseWorkerList[1].display!)
                       context.horizontalSpace(12),
                     if (chooseWorkerList[1].display!)
-                      Expanded( // 🟢 تغليف العنصر الثاني بـ Expanded
+                      Expanded(
                         child: GestureDetector(
                           onTap: () {
                             genericCubitChooseWorker.update(
@@ -319,7 +319,7 @@ class ChooseWorker extends StatelessWidget {
                               );
                             },
                             text: "التالي",
-                            backgroundColor:
+                            color:
                             (genericCubitChooseWorker.state.data!.fromCompanySelect ||
                                 genericCubitChooseWorker
                                     .state

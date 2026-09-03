@@ -1,4 +1,5 @@
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/utility/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class CustomSlider extends StatefulWidget {
@@ -55,8 +56,8 @@ class _CustomSliderState extends State<CustomSlider> {
                   : context.widthPct(.02),
               decoration: BoxDecoration(
                 color: _currentPage == index
-                    ? context.colors.onSurface.withOpacity(.5)
-                    : context.colors.tertiary,
+                    ? AppColors.kGreyColor
+                    : AppColors.kGrey2Color,
                 borderRadius: BorderRadius.circular(4),
               ),
             );

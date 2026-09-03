@@ -18,43 +18,41 @@ class FilteredEmployeesData {
   initData([IndivEmployeeFilter? filter]) async {
     pageNumber++;
     loading.show;
-    IndivEmployeeFilter? indivEmployeeFilter = filter ;
+    IndivEmployeeFilter? indivEmployeeFilter = filter;
     if (indivEmployeeFilter == null) {
       pageNumber--;
       loading.hide;
       return;
     }
-    final response = await _repo.filteredEmployees(
+    final filteredEmployees = await _repo.filteredEmployees(
       pageSize: pageSize,
       pageNum: pageNumber,
       filterCriteria: indivEmployeeFilter,
     );
-    response.fold(
-      (f) {
-        pageNumber--;
-      },
-      (filteredEmployees) {
-        if (pageNumber > 1) {
-          filteredEmployeesCubit.state.data?.model?.addAll(
-            filteredEmployees.model as List<EmployeeInfo>,
-          );
-          if (filteredEmployees.totalCount !=
-              filteredEmployeesCubit.state.data?.model?.length) {
-            loadMore = true;
-          } else {
-            loadMore = false;
-          }
-          filteredEmployeesCubit.update(
-            data: filteredEmployeesCubit.state.data!,
-          );
+
+    if (filteredEmployees != null) {
+      if (pageNumber > 1) {
+        filteredEmployeesCubit.state.data?.model?.addAll(
+          filteredEmployees.model as List<EmployeeInfo>,
+        );
+        if (filteredEmployees.totalCount !=
+            filteredEmployeesCubit.state.data?.model?.length) {
+          loadMore = true;
         } else {
-          if (filteredEmployees.totalCount != filteredEmployees.model?.length) {
-            loadMore = true;
-          }
-          filteredEmployeesCubit.update(data: filteredEmployees);
+          loadMore = false;
         }
-      },
-    );
+        filteredEmployeesCubit.update(
+          data: filteredEmployeesCubit.state.data!,
+        );
+      } else {
+        if (filteredEmployees.totalCount != filteredEmployees.model?.length) {
+          loadMore = true;
+        }
+        filteredEmployeesCubit.update(data: filteredEmployees);
+      }
+    } else {
+      pageNumber--;
+    }
     loading.hide;
   }
 }

@@ -1,24 +1,20 @@
-import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
 import 'package:exp_intern_app/features/services/hours_service/presentation/widgets/package_details_row.dart';
 import 'package:flutter/material.dart';
-
-import '../../../../../../../core/base/property_meta_data.dart';
-import '../../../../../../../core/widgets/dynamic_property_text.dart';
+import '../../../../../../../core/models/properties_package.dart';
 import '../../../../data/models/individual_packages_model.dart';
-
 
 class IndiviPackageCard extends StatefulWidget {
   final IndividualPackageModel package;
-  final String? packageProperties;
+  final Map<String, dynamic>? jsonPackageProperties; // استقبال الخصائص كـ Map كما بالأسلوب الثاني
   final bool isInitiallyExpanded;
   final VoidCallback onTap;
 
   const IndiviPackageCard({
     super.key,
     required this.package,
-    this.packageProperties,
+    this.jsonPackageProperties,
     this.isInitiallyExpanded = false,
     required this.onTap,
   });
@@ -74,55 +70,44 @@ class _IndiviPackageCardState extends State<IndiviPackageCard>
   Widget build(BuildContext context) {
     final Map<String, dynamic> packageMap = widget.package.toJson();
 
-    Map<String, dynamic> propertiesJson = {};
-    if (widget.packageProperties != null &&
-        widget.packageProperties!.isNotEmpty) {
-      try {
-        propertiesJson = jsonDecode(widget.packageProperties!);
-      } catch (_) {}
+    List<Properties> propList = [];
+    if (widget.jsonPackageProperties != null) {
+      widget.jsonPackageProperties!.forEach((key, value) {
+        if (key == "packagePriceAfterDiscount" &&
+            (widget.package.discount == 0.0 || widget.package.discount == null)) {
+        } else if (packageMap.containsKey(key) && packageMap[key] != null) {
+          propList.add(
+            Properties(
+              key: key,
+              value: packageMap[key].toString(),
+              type: value['type']?.toString() ?? '',
+            ),
+          );
+        }
+      });
     }
 
-    final String priceKey = propertiesJson.containsKey('finalPriceToPay')
-        ? 'finalPriceToPay'
-        : 'finalPrice';
-
-    final bool hasPriceMetadata = propertiesJson.containsKey(priceKey);
-    final PropertyMetadata? priceMetadata = hasPriceMetadata
-        ? PropertyMetadata.fromJson(
-      propertiesJson[priceKey] as Map<String, dynamic>,
-    )
-        : null;
-
     List<Widget> dynamicDetailsRows = [];
-    propertiesJson.forEach((key, value) {
-      if (key != priceKey &&
-          packageMap.containsKey(key) &&
-          packageMap[key] != null) {
-        final metadata = PropertyMetadata.fromJson(
-          value as Map<String, dynamic>,
-        );
+    for (var prop in propList) {
+      final String val = prop.value!;
+      if (val == "null" || val == "0.0" || val == "0") continue;
 
-        dynamicDetailsRows.add(
-          PackageDetailRow(
-            label: key.tr(),
-            value: '',
-            isHighlight: metadata.style?.isBold ?? false,
-            customValueWidget: DynamicPropertyText(
-              rawValue: packageMap[key],
-              metadata: metadata,
-              maxLines: 3,
-              defaultStyle: context.textTheme.bodyMedium?.copyWith(
-                color: context.colors.onSurface,
-              ) ??
-                  const TextStyle(),
+      dynamicDetailsRows.add(
+        PackageDetailRow(
+          label: prop.key!,
+          value: '',
+          isHighlight: false,
+          customValueWidget: Text(
+            prop.type == "percentage" ? "$val%" : val,
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.colors.onSurface,
             ),
           ),
-        );
-      }
-    });
+        ),
+      );
+    }
 
-    final num finalPrice = widget.package.finalPriceWithVat ??
-        0;
+    final num finalPrice = widget.package.finalPriceWithVat ?? 0;
     final num beforeDiscountPrice = widget.package.packagePriceWithVat ?? 0;
 
     return AnimatedContainer(
@@ -214,25 +199,13 @@ class _IndiviPackageCardState extends State<IndiviPackageCard>
                             crossAxisAlignment: CrossAxisAlignment.baseline,
                             textBaseline: TextBaseline.alphabetic,
                             children: [
-                              if (hasPriceMetadata && priceMetadata != null)
-                                DynamicPropertyText(
-                                  rawValue: finalPrice,
-                                  metadata: priceMetadata,
-                                  defaultStyle:
-                                  context.textTheme.bodyMedium?.copyWith(
-                                    color: context.colors.onSurface,
-                                    fontWeight: FontWeight.bold,
-                                  ) ??
-                                      const TextStyle(),
-                                )
-                              else
-                                Text(
-                                  '$finalPrice ${"currency".tr()}',
-                                  style: context.textTheme.bodyMedium?.copyWith(
-                                    color: context.colors.onSurface,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              Text(
+                                '$finalPrice ${"currency".tr()}',
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: context.colors.onSurface,
+                                  fontWeight: FontWeight.bold,
                                 ),
+                              ),
                               context.horizontalSpace(8),
                               if (finalPrice != beforeDiscountPrice &&
                                   beforeDiscountPrice > 0)

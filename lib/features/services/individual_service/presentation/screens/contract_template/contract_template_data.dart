@@ -27,24 +27,23 @@ class ContractTemplateData {
 
   Future<void> initData() async {
     loading.show;
-    final response = await _repo.getRequestTemplate();
+    final doc = await _repo.getRequestTemplate();
 
-    await response.fold(
-          (failure) async {
-        debugPrint('Fetch Template Error: ${failure.toString()}');
-      },
-          (doc) async {
-        document = doc;
-        contractTemplateCubit.update(data: document!);
+    if (doc != null) {
+      document = doc;
+      contractTemplateCubit.update(data: document!);
 
-        if (document?.documentUrl != null && document!.documentUrl!.isNotEmpty) {
-          localPdfFile = await _downloadFileToCache(document!.documentUrl!);
-          pdfFileCubit.update(data: localPdfFile);
-        } else {
-          pdfFileCubit.update(data: null);
-        }
-      },
-    );
+      if (document?.documentUrl != null && document!.documentUrl!.isNotEmpty) {
+        localPdfFile = await _downloadFileToCache(document!.documentUrl!);
+        pdfFileCubit.update(data: localPdfFile);
+      } else {
+        pdfFileCubit.update(data: null);
+      }
+    } else {
+      debugPrint('Fetch Template Error: Document is null');
+      pdfFileCubit.update(data: null);
+    }
+
     loading.hide;
   }
 
@@ -82,7 +81,6 @@ class ContractTemplateData {
   }
 
   void checkTerms() {
-
     final dynamicStepCubit = BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false);
 
     if (document?.stepDetailsVm != null) {

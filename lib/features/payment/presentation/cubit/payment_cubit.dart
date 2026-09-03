@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hyperpay/flutter_hyperpay.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../../core/base/request_status_enum.dart';
-import '../../../../core/payment/in_app_payment_const.dart';
+import '../../../../core/in_app_payment/in_app_payment_const.dart';
+import '../../../../core/utility/request_status_enum.dart';
 
 @injectable
 class PaymentCubit extends Cubit<PaymentState> {
@@ -13,31 +13,34 @@ class PaymentCubit extends Cubit<PaymentState> {
   final FlutterHyperpay flutterHyperpay;
 
   PaymentCubit(this._repo)
-    : flutterHyperpay = FlutterHyperpay(
-        lang: InAppPaymentSetting.getLang(),
-        shopperResultUrl: InAppPaymentSetting.ShopperResultUrl,
-        channeleName: InAppPaymentSetting.channel,
-        paymentMode: PaymentMode.TEST,
-      ),
-      super(const PaymentState());
+      : flutterHyperpay = FlutterHyperpay(
+    lang: InAppPaymentSetting.getLang(),
+    shopperResultUrl: InAppPaymentSetting.ShopperResultUrl,
+    channeleName: InAppPaymentSetting.channel,
+    paymentMode: PaymentMode.TEST,
+  ),
+        super(const PaymentState());
 
   Future<void> getShopperResult({required String id, required int type}) async {
     emit(state.copyWith(shopperResultStatus: RequestStatus.loading));
-    final result = await _repo.getShopperResult(id: id, type: type);
-    result.fold(
-      (failure) => emit(
-        state.copyWith(
-          shopperResultStatus: RequestStatus.error,
-          errorMessage: failure.message,
-        ),
-      ),
-      (shopperResult) => emit(
+
+    final shopperResult = await _repo.getShopperResult(id: id, type: type);
+
+    if (shopperResult != null) {
+      emit(
         state.copyWith(
           shopperResultStatus: RequestStatus.success,
           shopperResult: shopperResult,
         ),
-      ),
-    );
+      );
+    } else {
+      emit(
+        state.copyWith(
+          shopperResultStatus: RequestStatus.error,
+          errorMessage: 'فشل في جلب بيانات الدفع',
+        ),
+      );
+    }
   }
 
   Future<void> getCheckOutId({
@@ -48,26 +51,29 @@ class PaymentCubit extends Cubit<PaymentState> {
     String? paymentSignature,
   }) async {
     emit(state.copyWith(checkOutIdStatus: RequestStatus.loading));
-    final result = await _repo.getCheckOutId(
+
+    final checkoutId = await _repo.getCheckOutId(
       id: id,
       type: type,
       cardBrand: cardBrand,
       customerIp: customerIp,
       paymentSignature: paymentSignature,
     );
-    result.fold(
-      (failure) => emit(
-        state.copyWith(
-          checkOutIdStatus: RequestStatus.error,
-          errorMessage: failure.message,
-        ),
-      ),
-      (checkoutId) => emit(
+
+    if (checkoutId != null && checkoutId.isNotEmpty) {
+      emit(
         state.copyWith(
           checkOutIdStatus: RequestStatus.success,
           checkOutId: checkoutId,
         ),
-      ),
-    );
+      );
+    } else {
+      emit(
+        state.copyWith(
+          checkOutIdStatus: RequestStatus.error,
+          errorMessage: 'فشل في جلب Checkout ID',
+        ),
+      );
+    }
   }
 }

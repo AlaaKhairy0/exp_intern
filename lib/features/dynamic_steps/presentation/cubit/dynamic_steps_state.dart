@@ -1,10 +1,8 @@
-import '../../../../core/base/request_status_enum.dart';
-import '../../data/models/dynamic_step_model.dart';
+import '../../../../core/utility/request_status_enum.dart';
 
 class DynamicStepsState {
   final RequestStatus getStepStatus;
-
-  final DynamicStepModel? currentStepData;
+  final dynamic currentStepData;
   final String? errorMessage;
 
   const DynamicStepsState({
@@ -15,7 +13,7 @@ class DynamicStepsState {
 
   DynamicStepsState copyWith({
     RequestStatus? getStepStatus,
-    DynamicStepModel? currentStepData,
+    dynamic currentStepData,
     String? errorMessage,
   }) {
     return DynamicStepsState(

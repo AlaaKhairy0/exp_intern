@@ -1,23 +1,24 @@
 class DynamicHourlyReservationModel {
-  final String? selectedHourlyPricingId;
-  final String? resourceGroupId;
-  final String? serviceId;
-  final String? days;
-  final String? contractStartDate;
-  final int? contractDuration;
-  final int? noOfVisits;
-  final String? districtId;
-  final int? hoursCount;
-  final int? empCount;
-  final int? weeklyVisits;
-  final String? cityId;
-  final String? promotionCode;
-  final int? visitShift;
-  final String? crmUserId;
-  final String? startDate;
-  final String? newShiftStartDate;
-  final String? newShiftEndDate;
-  final String? timeSlotId;
+   String? selectedHourlyPricingId;
+   String? resourceGroupId;
+   String? serviceId;
+   String? days;
+   String? contractStartDate;
+   String? contractDuration;
+   int? noOfVisits;
+   String? districtId;
+   String? hoursCount;
+   String? empCount;
+   String? weeklyVisits;
+   String? cityId;
+   String? promotionCode;
+   String? visitShift;
+   String? crmUserId;
+   String? startDate;
+   String? newShiftStartDate;
+   String? newShiftEndDate;
+   String? timeSlotId;
+   String? visitStartTime;
 
   DynamicHourlyReservationModel({
     this.selectedHourlyPricingId,
@@ -39,6 +40,7 @@ class DynamicHourlyReservationModel {
     this.newShiftStartDate,
     this.newShiftEndDate,
     this.timeSlotId,
+    this.visitStartTime,
   });
 
   Map<String, dynamic> toJson() {
@@ -62,6 +64,8 @@ class DynamicHourlyReservationModel {
       if (newShiftStartDate != null) 'newShiftStartDate': newShiftStartDate,
       if (newShiftEndDate != null) 'newShiftEndDate': newShiftEndDate,
       if (timeSlotId != null) 'timeSlotId': timeSlotId,
+      if (visitStartTime != null)  "visitStartTime": visitStartTime,
+
     };
   }
 
@@ -74,7 +78,7 @@ class DynamicHourlyReservationModel {
       'hoursCount': hoursCount?.toString() ?? '4',
       'timeSlotId': timeSlotId,
       'empcount': empCount ?? 1,
-      'weeklyvisits': weeklyVisits ?? 1,
+      'weeklyvisits': weeklyVisits ?? '1',
       'visitShift': visitShift ?? 1,
       'promotionCode': promotionCode,
       'days': days,
@@ -93,15 +97,15 @@ class DynamicHourlyReservationModel {
     String? serviceId,
     String? days,
     String? contractStartDate,
-    int? contractDuration,
+    String? contractDuration,
     int? noOfVisits,
     String? districtId,
-    int? hoursCount,
-    int? empCount,
-    int? weeklyVisits,
+    String? hoursCount,
+    String? empCount,
+    String? weeklyVisits,
     String? cityId,
     String? promotionCode,
-    int? visitShift,
+    String? visitShift,
     String? crmUserId,
     String? startDate,
     String? newShiftStartDate,

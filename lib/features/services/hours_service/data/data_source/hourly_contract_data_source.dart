@@ -1,306 +1,549 @@
-import 'package:exp_intern_app/features/services/hours_service/data/models/available_day_with_date_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/contract_duration_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/hourly_contarct_success_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/shift_hours_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/shifts_model.dart';
-import 'package:exp_intern_app/features/services/hours_service/data/models/time_slot_model.dart';
-import 'package:injectable/injectable.dart';
+import 'dart:convert';
 
-import '../../../../../core/base/base_response_model.dart';
-import '../../../../../core/network/api_endpoints.dart';
-import '../../../../../core/network/dio_client.dart';
-import '../../../../../core/network/error/data_source_error_handler.dart';
+import 'package:exp_intern_app/core/cubits/selectitems_cubit/model/items.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/available_day_with_date_model.dart';
+import 'package:exp_intern_app/features/services/hours_service/data/models/hourly_contarct_success_model.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+import 'package:injectable/injectable.dart';
+import '../../../../../core/models/editable_visible_properties.dart';
+import '../../../../../core/services/app_services.dart';
+import '../../../../../core/utility/api_endpoints.dart';
+import '../../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
+import '../../../../dynamic_steps/model/steps.dart';
+import '../models/calender_options.dart';
+import '../models/contract_visits.dart';
 import '../models/dynamic_hourly_reservation_model.dart';
 import '../models/fixed_packages_model.dart';
 import '../models/hourly_pricing_model.dart';
-import '../models/num_of_visits.dart';
-import '../models/num_of_workers.dart';
+import '../models/select_package_hourly_post.dart';
+import '../models/service_setting.dart';
 
 abstract class HourlyContractDataSource {
-  Future<BaseResponseModel<List<ShiftModel>>> getShifts({
+  Future<List<Item>?> getShifts({
     required String serviceId,
+    String? selectedPricingId,
   });
 
-  Future<BaseResponseModel<List<ContractDurationModel>>> getContractDuration({
+  Future<List<Item>?> getContractDuration({String? selectedPricingId});
+
+  Future<List<Item>?> getNumberOfVisits({String? selectedPricingId});
+
+  Future<List<Item>?> getNumberOfWorkers({
     required String serviceId,
+    String? selectedPricingId,
   });
 
-  Future<BaseResponseModel<List<NumberOfVisitsModel>>> getNumberOfVisits({
+  Future<List<Item>?> getShiftHours({
     required String serviceId,
+    required String shift,
+    String? selectedPricingId,
   });
 
-  Future<BaseResponseModel<List<NumberOfWorkersModel>>> getNumberOfWorkers({
-    required String serviceId,
-  });
+  // Future<List<TimeSlotModel>?> getTimeSlots({
+  //   required String serviceId,
+  //   required String stepId,
+  //   required int shift,
+  //   required int hours,
+  // });
 
-  Future<BaseResponseModel<List<ShiftHoursModel>>> getShiftHours({
-    required String serviceId,
-    required int shift,
-  });
+  Future<String?> getArrivalTime({required String timeSlotId});
 
-  Future<BaseResponseModel<List<TimeSlotModel>>> getTimeSlots({
-    required String serviceId,
-    required String stepId,
-    required int shift,
-    required int hours,
-  });
-
-  Future<BaseResponseModel<String>> getArrivalTime({
-    required String timeSlotId,
-  });
-
-  Future<BaseResponseModel<List<AvailableDayWithDateModel>>>
-  getAvailableDaysWithDate({
-    required String stepId,
+  Future<List<AvailableDayWithDateModel>?> getAvailableDaysWithDate({
     required DynamicHourlyReservationModel requestModel,
   });
 
-  Future<BaseResponseModel<FixedPackagesModel>> getFixedPackages({
-    required String stepId,
-    required String nationalityId,
-    required int shift,
-  });
+  Future<FixedPackagesModel?> getFixedPackages({required String stepId});
 
-  Future<BaseResponseModel<HourlyPricingModel>> getHourlyPricing({
-    required String stepId,
+  Future<HourlyPricingModel?> getHourlyPricing({
     required DynamicHourlyReservationModel requestModel,
   });
 
-  Future<BaseResponseModel<ContractSuccessModel>> getHourlyContractSuccess({
-    required String stepId,
+  Future<ContractSuccessModel?> getHourlyContractSuccess();
+
+  Future<ActionStep?> savedAddressLocationAction({
+    required String savedAddressLocation,
+    required String hourlyServiceId,
   });
+
+  Future<ActionStep?> getNextFixedPackage({String? selectedPricingId});
+
+  Future<bool> isDesignYourOwnPricingAvailable();
+
+  Future<EditableVisibleProperties?> getEditableVisibleProperties();
+
+  Future<String?> getShiftArrivalTime({String? serviceId, String? shift});
+
+  Future<ServiceSettings?> getServiceSettings({String? shift});
+
+  Future<CalenderOptions?> getCalenderOptions({
+    String? serviceId,
+    String? visitShift,
+  });
+
+  Future<List<Datum>> getExpectedVisits({
+    required SelectPackageHourlyPost selectPackageHourlyPost,
+  });
+
+  Future<ActionStep?> selectPackage({
+    required SelectPackageHourlyPost selectPackageHourlyPost,
+  });
+  Future<ActionStep?> createContractAction();
+  Future contactPerson({String? contactNumber});
 }
 
 @LazySingleton(as: HourlyContractDataSource)
 class HourlyContractDataSourceImpl implements HourlyContractDataSource {
-  final DioClient _dioClient;
-
-  HourlyContractDataSourceImpl(this._dioClient);
-
   @override
-  Future<BaseResponseModel<List<ShiftModel>>> getShifts({
+  Future<List<Item>?> getShifts({
     required String serviceId,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.shiftsHourlyContract,
-        queryParameters: {'serviceId': serviceId},
-      );
-      return BaseResponseModel<List<ShiftModel>>.fromJson(
-        response.data,
-        (json) => (json as List)
-            .map((item) => ShiftModel.fromJson(item as Map<String, dynamic>))
-            .toList(),
-      );
-    });
+    String? selectedPricingId,
+  }) async {
+    var url = selectedPricingId == null
+        ? '${ApiEndpoints.shiftsHourlyContract}?serviceId=$serviceId'
+        : '${ApiEndpoints.shiftsHourlyContract}?serviceId=$serviceId&selectedPricingId=$selectedPricingId';
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? (json.decode(responseData) as List)
+              .map((item) => Item.fromJson(item as Map<String, dynamic>))
+              .toList()
+        : null;
   }
 
   @override
-  Future<BaseResponseModel<List<ContractDurationModel>>> getContractDuration({
+  Future<List<Item>?> getContractDuration({String? selectedPricingId}) async {
+    var url = selectedPricingId == null
+        ? ApiEndpoints.contractDurationHourlyContract
+        : '${ApiEndpoints.contractDurationHourlyContract}?selectedPricingId=$selectedPricingId';
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? (json.decode(responseData) as List)
+              .map((item) => Item.fromJson(item as Map<String, dynamic>))
+              .toList()
+        : null;
+  }
+
+  @override
+  Future<List<Item>?> getNumberOfVisits({String? selectedPricingId}) async {
+    var url = selectedPricingId == null
+        ? ApiEndpoints.numOfVisitsHourlyContract
+        : '${ApiEndpoints.numOfVisitsHourlyContract}?selectedPricingId=$selectedPricingId';
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? (json.decode(responseData) as List)
+              .map((item) => Item.fromJson(item as Map<String, dynamic>))
+              .toList()
+        : null;
+  }
+
+  @override
+  Future<List<Item>?> getNumberOfWorkers({
     required String serviceId,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.contractDurationHourlyContract,
-        queryParameters: {'serviceId': serviceId},
-      );
-      return BaseResponseModel<List<ContractDurationModel>>.fromJson(
-        response.data,
-        (json) => (json as List)
-            .map(
-              (item) =>
-                  ContractDurationModel.fromJson(item as Map<String, dynamic>),
-            )
-            .toList(),
-      );
-    });
+    String? selectedPricingId,
+  }) async {
+    var url = selectedPricingId == null
+        ? '${ApiEndpoints.numOfWorkersHourlyContract}?serviceId=$serviceId'
+        : '${ApiEndpoints.numOfWorkersHourlyContract}?serviceId=$serviceId&selectedPricingId=$selectedPricingId';
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? (json.decode(responseData) as List)
+              .map((item) => Item.fromJson(item as Map<String, dynamic>))
+              .toList()
+        : null;
   }
 
   @override
-  Future<BaseResponseModel<List<NumberOfVisitsModel>>> getNumberOfVisits({
+  Future<List<Item>?> getShiftHours({
     required String serviceId,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.numOfVisitsHourlyContract,
-        queryParameters: {'serviceId': serviceId},
-      );
-      return BaseResponseModel<List<NumberOfVisitsModel>>.fromJson(
-        response.data,
-        (json) => (json as List)
-            .map(
-              (item) =>
-                  NumberOfVisitsModel.fromJson(item as Map<String, dynamic>),
-            )
-            .toList(),
-      );
-    });
+    required String shift,
+    String? selectedPricingId,
+  }) async {
+    var url = selectedPricingId == null
+        ? '${ApiEndpoints.shiftHoursHourlyContract}?serviceId=$serviceId&shift=$shift'
+        : '${ApiEndpoints.shiftHoursHourlyContract}?serviceId=$serviceId&shift=$shift&selectedPricingId=$selectedPricingId';
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? (json.decode(responseData) as List)
+              .map((item) => Item.fromJson(item as Map<String, dynamic>))
+              .toList()
+        : null;
+  }
+
+  // @override
+  // Future<List<TimeSlotModel>?> getTimeSlots({
+  //   required String serviceId,
+  //   required String stepId,
+  //   required int shift,
+  //   required int hours,
+  // }) async {
+  //   final responseData = await AppService.callService(
+  //     actionType: ActionType.post,
+  //     apiName: ApiEndpoints.timeSlotByServiceId,
+  //     body: {
+  //       'serviceId': serviceId,
+  //       'stepId': stepId,
+  //       'shift': shift,
+  //       'hours': hours,
+  //     },
+  //   );
+  //
+  //   return responseData != null
+  //       ? (json.decode(responseData) as List)
+  //       .map((item) => TimeSlotModel.fromJson(item as Map<String, dynamic>))
+  //       .toList()
+  //       : null;
+  // }
+
+  @override
+  Future<String?> getArrivalTime({required String timeSlotId}) async {
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: '${ApiEndpoints.arrivalTime}?TimeSlotId=$timeSlotId',
+      body: null,
+    );
+
+    return responseData?.replaceAll('"', '');
   }
 
   @override
-  Future<BaseResponseModel<List<NumberOfWorkersModel>>> getNumberOfWorkers({
-    required String serviceId,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.numOfWorkersHourlyContract,
-        queryParameters: {'serviceId': serviceId},
-      );
-      return BaseResponseModel<List<NumberOfWorkersModel>>.fromJson(
-        response.data,
-        (json) => (json as List)
-            .map(
-              (item) =>
-                  NumberOfWorkersModel.fromJson(item as Map<String, dynamic>),
-            )
-            .toList(),
-      );
-    });
-  }
-
-  @override
-  Future<BaseResponseModel<List<ShiftHoursModel>>> getShiftHours({
-    required String serviceId,
-    required int shift,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.shiftHoursHourlyContract,
-        queryParameters: {'serviceId': serviceId, 'shift': shift},
-      );
-      return BaseResponseModel<List<ShiftHoursModel>>.fromJson(
-        response.data,
-        (json) => (json as List)
-            .map(
-              (item) => ShiftHoursModel.fromJson(item as Map<String, dynamic>),
-            )
-            .toList(),
-      );
-    });
-  }
-
-  @override
-  Future<BaseResponseModel<List<TimeSlotModel>>> getTimeSlots({
-    required String serviceId,
-    required String stepId,
-    required int shift,
-    required int hours,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.post(
-        ApiEndpoints.timeSlotByServiceId,
-        data: {
-          'serviceId': serviceId,
-          'stepId': stepId,
-          'shift': shift,
-          'hours': hours,
-        },
-      );
-      return BaseResponseModel<List<TimeSlotModel>>.fromJson(
-        response.data,
-        (json) => (json as List)
-            .map((item) => TimeSlotModel.fromJson(item as Map<String, dynamic>))
-            .toList(),
-      );
-    });
-  }
-
-  @override
-  Future<BaseResponseModel<String>> getArrivalTime({
-    required String timeSlotId,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.arrivalTime,
-        queryParameters: {'TimeSlotId': timeSlotId},
-      );
-      return BaseResponseModel<String>.fromJson(
-        response.data,
-        (json) => json as String,
-      );
-    });
-  }
-
-  @override
-  Future<BaseResponseModel<List<AvailableDayWithDateModel>>>
-  getAvailableDaysWithDate({
-    required String stepId,
+  Future<List<AvailableDayWithDateModel>?> getAvailableDaysWithDate({
     required DynamicHourlyReservationModel requestModel,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.post(
-        ApiEndpoints.availableDaysWithDate,
-        queryParameters: {'stepId': stepId},
-        data: requestModel.toJson(),
-      );
-      return BaseResponseModel<List<AvailableDayWithDateModel>>.fromJson(
-        response.data,
-        (json) => json != null && json is List
-            ? json
-                  .map(
-                    (item) => AvailableDayWithDateModel.fromJson(
-                      item as Map<String, dynamic>,
-                    ),
-                  )
-                  .toList()
-            : [],
-      );
-    });
+  }) async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    final responseData = await AppService.callService(
+      actionType: ActionType.post,
+      apiName: '${ApiEndpoints.availableDaysWithDate}?stepId=$stepId',
+      body: requestModel.toJson(),
+    );
+
+    return responseData != null
+        ? (json.decode(responseData) as List)
+              .map(
+                (item) => AvailableDayWithDateModel.fromJson(
+                  item as Map<String, dynamic>,
+                ),
+              )
+              .toList()
+        : null;
   }
 
   @override
-  Future<BaseResponseModel<FixedPackagesModel>> getFixedPackages({
-    required String stepId,
-    required String nationalityId,
-    required int shift,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.fixedPackages,
-        queryParameters: {
-          'stepId': stepId,
-          'nationalityId': nationalityId,
-          'shift': shift,
-        },
-      );
-      return BaseResponseModel<FixedPackagesModel>.fromJson(
-        response.data,
-        (json) => FixedPackagesModel.fromJson(json),
-      );
-    });
+  Future<FixedPackagesModel?> getFixedPackages({required String stepId}) async {
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: '${ApiEndpoints.fixedPackages}?stepId=$stepId',
+      body: null,
+    );
+
+    return responseData != null
+        ? FixedPackagesModel.fromJson(json.decode(responseData))
+        : null;
   }
 
   @override
-  Future<BaseResponseModel<HourlyPricingModel>> getHourlyPricing({
-    required String stepId,
+  Future<HourlyPricingModel?> getHourlyPricing({
     required DynamicHourlyReservationModel requestModel,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.post(
-        ApiEndpoints.hourlyPricing,
-        queryParameters: {'stepId': stepId},
-        data: requestModel.toJson(),
-      );
-      return BaseResponseModel<HourlyPricingModel>.fromJson(
-        response.data,
-        (json) => HourlyPricingModel.fromJson(json),
-      );
-    });
+  }) async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    final responseData = await AppService.callService(
+      actionType: ActionType.post,
+      apiName: '${ApiEndpoints.hourlyPricing}?stepId=$stepId',
+      body: requestModel.toJson(),
+    );
+
+    return responseData != null
+        ? HourlyPricingModel.fromJson(json.decode(responseData))
+        : null;
   }
 
   @override
-  Future<BaseResponseModel<ContractSuccessModel>> getHourlyContractSuccess({
-    required String stepId,
-  }) {
-    return remoteDataSourceHandler(() async {
-      final response = await _dioClient.get(
-        ApiEndpoints.hourlyContractSuccess,
-        queryParameters: {'stepId': stepId},
-      );
-      return BaseResponseModel<ContractSuccessModel>.fromJson(
-        response.data,
-        (json) => ContractSuccessModel.fromJson(json),
-      );
-    });
+  Future<ContractSuccessModel?> getHourlyContractSuccess() async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+            '';
+    final responseData = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: '${ApiEndpoints.hourlyContractSuccess}?stepId=$stepId',
+      body: null,
+    );
+
+    return responseData != null
+        ? ContractSuccessModel.fromJson(json.decode(responseData))
+        : null;
+  }
+
+  @override
+  Future<ActionStep?> savedAddressLocationAction({
+    required String savedAddressLocation,
+    required String hourlyServiceId,
+  }) async {
+    final details = BlocProvider.of<DynamicStepCubit>(
+      Get.context!,
+      listen: false,
+    ).actionStep.stepDetailsVm;
+    final isPost = details?.httpMethod?.toLowerCase() == 'post';
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    final url =
+        '${details?.controller}/${details?.action}?hourlyServiceId=$hourlyServiceId&selectedLocationId=$savedAddressLocation&stepId=$stepId';
+
+    final responseData = await AppService.callService(
+      actionType: isPost ? ActionType.post : ActionType.get,
+      apiName: url,
+      body: null,
+    );
+
+    return responseData != null
+        ? ActionStep.fromJson(json.decode(responseData) as Map<String, dynamic>)
+        : null;
+  }
+
+  @override
+  Future<ActionStep?> getNextFixedPackage({String? selectedPricingId}) async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    var result = await AppService.callService(
+      actionType:
+          BlocProvider.of<DynamicStepCubit>(
+                Get.context!,
+                listen: false,
+              ).actionStep.stepDetailsVm!.httpMethod!.toLowerCase() ==
+              ActionType.post.name
+          ? ActionType.post
+          : ActionType.get,
+      apiName:
+          '${BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false).actionStep.stepDetailsVm!.controller}/${BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false).actionStep.stepDetailsVm!.action}?selectedPricingId=$selectedPricingId&stepId=$stepId',
+      body: null,
+    );
+
+    return result != null ? ActionStep.fromJson(json.decode(result)) : null;
+  }
+
+  @override
+  Future<bool> isDesignYourOwnPricingAvailable() async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName:
+          'api/HourlyContract/IsDesignYourOwnPricingAvailable?stepId=$stepId',
+      body: null,
+    );
+
+    return result != null
+        ? jsonDecode(result).toLowerCase() == 'true'
+              ? true
+              : false
+        : false;
+  }
+
+  @override
+  Future<EditableVisibleProperties?> getEditableVisibleProperties() async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: 'HourlyContract/SelectPacakgeSettings?stepId=$stepId',
+      body: null,
+    );
+
+    return result != null
+        ? EditableVisibleProperties.fromJson(json.decode(result))
+        : EditableVisibleProperties(
+            editableProperties: [],
+            visableProperties: [],
+          );
+  }
+
+  @override
+  Future<String?> getShiftArrivalTime({
+    String? serviceId,
+    String? shift,
+  }) async {
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: 'Service/ShiftArrivalTime?serviceId=$serviceId&shift=$shift',
+      body: null,
+    );
+
+    return result;
+  }
+
+  @override
+  Future<ServiceSettings?> getServiceSettings({String? shift}) async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName: 'HourlyContract/GetServiceSettings?stepId=$stepId&shift=$shift',
+      body: null,
+    );
+
+    return result != null
+        ? ServiceSettings.fromJson(json.decode(result))
+        : null;
+  }
+
+  @override
+  Future<CalenderOptions?> getCalenderOptions({
+    String? serviceId,
+    String? visitShift,
+  }) async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    var result = await AppService.callService(
+      actionType: ActionType.get,
+      apiName:
+          "api/HourlyContract/CalenderOptions?visitShift=$visitShift&serviceId=$serviceId&stepId=$stepId",
+      body: null,
+    );
+
+    return result != null ? CalenderOptions.fromJson(jsonDecode(result)) : null;
+  }
+
+  @override
+  Future<List<Datum>> getExpectedVisits({
+    required SelectPackageHourlyPost selectPackageHourlyPost,
+  }) async {
+    var result = await AppService.callService(
+      actionType: ActionType.post,
+      apiName: "HourlyContract/GetExpectedHourlyVisits",
+      body: selectPackageHourlyPost,
+    );
+
+    return result != null
+        ? (List<Datum>.from(json.decode(result).map((x) => Datum.fromJson(x))))
+        : [];
+  }
+
+  @override
+  Future<ActionStep?> selectPackage({
+    required SelectPackageHourlyPost selectPackageHourlyPost,
+  }) async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+        '';
+    var result = await AppService.callService(
+      actionType:
+          BlocProvider.of<DynamicStepCubit>(
+                Get.context!,
+                listen: false,
+              ).actionStep.stepDetailsVm!.httpMethod!.toLowerCase() ==
+              ActionType.post.name
+          ? ActionType.post
+          : ActionType.get,
+      apiName:
+          '${BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false).actionStep.stepDetailsVm!.controller}/${BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false).actionStep.stepDetailsVm!.action}?stepId=$stepId',
+      body: selectPackageHourlyPost,
+    );
+
+    return result != null ? ActionStep.fromJson(jsonDecode(result)) : null;
+  }
+
+  @override
+  Future<ActionStep?> createContractAction() async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+            '';
+    var result = await AppService.callService(
+        actionType:
+        BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false)
+            .actionStep
+            .stepDetailsVm!
+            .httpMethod!
+            .toLowerCase() ==
+            ActionType.post.name
+            ? ActionType.post
+            : ActionType.get,
+        apiName:
+        '${BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false).actionStep.stepDetailsVm!.controller}/${BlocProvider.of<DynamicStepCubit>(Get.context!, listen: false).actionStep.stepDetailsVm!.action}?stepId=$stepId',
+        body: null);
+
+    return result != null ? ActionStep.fromJson(jsonDecode(result)) : null;
+  }
+
+  @override
+  Future contactPerson({String? contactNumber}) async {
+    final stepId =
+        BlocProvider.of<DynamicStepCubit>(
+          Get.context!,
+          listen: false,
+        ).firstStep.stepId ??
+            '';
+    var result = await AppService.callService(
+        actionType: ActionType.post,
+        apiName:
+        'HourlyContract/ContactPerson?contactNumber=$contactNumber&stepId=$stepId',
+        body: null);
+
+    return result;
   }
 }

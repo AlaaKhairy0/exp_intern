@@ -1,9 +1,7 @@
-import 'package:dartz/dartz.dart';
-import 'package:exp_intern_app/core/network/error/failure.dart';
-import 'package:exp_intern_app/features/resource_group/data/models/nationalities_model.dart';
+import 'package:exp_intern_app/core/cubits/selectitems_cubit/model/items.dart';
 
-abstract class ResourceGroupRepo{
-  Future<Either<Failure,List<NationalitiesModel>>> getResourceGroupsByService({
+abstract class ResourceGroupRepo {
+  Future<List<Item>?> getResourceGroupsByService({
     required String serviceId,
   });
 }

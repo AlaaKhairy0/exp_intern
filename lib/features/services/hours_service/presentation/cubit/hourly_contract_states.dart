@@ -6,30 +6,31 @@ import 'package:exp_intern_app/features/services/hours_service/data/models/shift
 import 'package:exp_intern_app/features/services/hours_service/data/models/shifts_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/contract_duration_model.dart';
 import 'package:exp_intern_app/features/services/hours_service/data/models/time_slot_model.dart';
+import '../../../../../core/cubits/selectitems_cubit/model/items.dart';
+import '../../../../../core/utility/request_status_enum.dart';
 import '../../data/models/dynamic_hourly_reservation_model.dart';
 import '../../data/models/hourly_pricing_model.dart';
 import '../../data/models/num_of_visits.dart';
-import '../../../../../core/base/request_status_enum.dart';
 import '../../data/models/selected_package_model.dart';
 
 class HourlyContractState {
   final RequestStatus shiftsStatus;
-  final List<ShiftModel> shiftsList;
+  final List<Item> shiftsList;
 
   final RequestStatus shiftHoursStatus;
-  final List<ShiftHoursModel> shiftHoursList;
+  final List<Item> shiftHoursList;
 
   final RequestStatus timeSlotsStatus;
   final List<TimeSlotModel> timeSlotsList;
 
   final RequestStatus contractDurationStatus;
-  final List<ContractDurationModel> contractDurationList;
+  final List<Item> contractDurationList;
 
   final RequestStatus numOfVisitsStatus;
-  final List<NumberOfVisitsModel> numOfVisitsList;
+  final List<Item> numOfVisitsList;
 
   final RequestStatus numOfWorkersStatus;
-  final List<NumberOfWorkersModel> numOfWorkersList;
+  final List<Item> numOfWorkersList;
 
   final RequestStatus arrivalTimeStatus;
   final String arrivalTime;
@@ -41,10 +42,10 @@ class HourlyContractState {
   final FixedPackagesModel? fixedPackages;
   final List<SelectedPackageModel> filteredPackages;
   final String? selectedNationality;
-  final int? selectedShift;
-  final int? selectedShiftHour;
+  final String? selectedShift;
+  final String? selectedShiftHour;
   final TimeSlotModel? selectedTimeSlotModel;
-  final int? selectedContractDuration;
+  final String? selectedContractDuration;
   final DynamicHourlyReservationModel? packageReservationModel;
 
   final RequestStatus hourlyPricingStatus;
@@ -90,17 +91,17 @@ class HourlyContractState {
 
   HourlyContractState copyWith({
     RequestStatus? shiftsStatus,
-    List<ShiftModel>? shiftsList,
+    List<Item>? shiftsList,
     RequestStatus? shiftHoursStatus,
-    List<ShiftHoursModel>? shiftHoursList,
+    List<Item>? shiftHoursList,
     RequestStatus? timeSlotsStatus,
     List<TimeSlotModel>? timeSlotsList,
     RequestStatus? contractDurationStatus,
-    List<ContractDurationModel>? contractDurationList,
+    List<Item>? contractDurationList,
     RequestStatus? numOfVisitsStatus,
     RequestStatus? numOfWorkersStatus,
-    List<NumberOfWorkersModel>? numOfWorkersList,
-    List<NumberOfVisitsModel>? numOfVisitsList,
+    List<Item>? numOfWorkersList,
+    List<Item>? numOfVisitsList,
     RequestStatus? arrivalTimeStatus,
     String? arrivalTime,
     RequestStatus? availableDaysWithDateStatus,
@@ -109,10 +110,10 @@ class HourlyContractState {
     FixedPackagesModel? fixedPackages,
     List<SelectedPackageModel>? filteredPackages,
     String? selectedNationality,
-    int? selectedShift,
-    int? selectedShiftHour,
+    String? selectedShift,
+    String? selectedShiftHour,
     TimeSlotModel? selectedTimeSlotModel,
-    int? selectedContractDuration,
+    String? selectedContractDuration,
     DynamicHourlyReservationModel? packageReservationModel,
     RequestStatus? hourlyPricingStatus,
     HourlyPricingModel? hourlyPricing,

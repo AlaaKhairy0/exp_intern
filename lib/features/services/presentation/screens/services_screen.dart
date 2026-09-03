@@ -1,21 +1,27 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:exp_intern_app/core/theme/app_colors.dart';
-import 'package:exp_intern_app/core/base/request_status_enum.dart';
-import 'package:exp_intern_app/core/utils/build_context_extension.dart';
+import 'dart:convert';
+
+import 'package:exp_intern_app/core/helper/build_context_extension.dart';
+import 'package:exp_intern_app/core/utility/all_app_words.dart';
 import 'package:exp_intern_app/features/dynamic_steps/presentation/cubit/dynamic_steps_cubit.dart';
 import 'package:exp_intern_app/features/dynamic_steps/presentation/cubit/dynamic_steps_state.dart';
+import 'package:exp_intern_app/features/services/hours_service/presentation/data/hourly_global_data.dart';
 import 'package:exp_intern_app/features/services/presentation/cubit/services_cubit.dart';
 import 'package:exp_intern_app/features/services/presentation/cubit/services_state.dart';
-import 'package:exp_intern_app/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart' hide ContextExtensionss;
 
-import '../../../../core/widgets/custom_alert_dialog.dart';
-import '../../../../core/widgets/loading_overlay.dart';
+import '../../../../core/components/alert/custom_alert_dialog.dart';
+import '../../../../core/components/loader_custom/loader_custom.dart';
+import '../../../../core/models/FirstStepObjParameter.dart';
+import '../../../../core/utility/app_theme.dart';
+import '../../../../core/utility/enums.dart';
+import '../../../../core/utility/request_status_enum.dart';
+import '../../../dynamic_steps/cubit/dynamic_step_cubit.dart';
 import '../../../home/presentation/widgets/service_card.dart';
 
 class ServicesScreen extends StatefulWidget {
-  final int serviceType;
+  final String serviceType;
 
   const ServicesScreen({super.key, required this.serviceType});
 
@@ -36,144 +42,108 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   void _proceedToNextStep() {
-    context.read<DynamicStepsCubit>().getFirstStep(
-      serviceType: widget.serviceType,
-      serviceId: _selectedServiceId ?? '',
+    hourlyGlobalData.serviceId = _selectedServiceId;
+    final cubit = context.read<DynamicStepCubit>();
+
+    cubit.serviceType = ServiceType.hourlyServiceType;
+
+    cubit.getFirstStep(
+      serviceType: ServiceType.hourlyServiceType,
+      object: json.encode(FirstStepObjParameter(serviceId: _selectedServiceId , fromOffer: false).toJson()),
+
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<DynamicStepsCubit, DynamicStepsState>(
-      listenWhen: (previous, current) =>
-      previous.getStepStatus != current.getStepStatus &&
-          current.getStepStatus != RequestStatus.loading &&
-          ModalRoute.of(context)?.isCurrent == true,
-      listener: (context, state) {
-        if (state.getStepStatus == RequestStatus.error) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage ?? 'حدث خطأ ما'),
-              backgroundColor: AppColors.error,
-            ),
-          );
-        }
-
-        if (state.getStepStatus == RequestStatus.success) {
-          context.read<DynamicStepsCubit>().resetStatus();
-          final String? routeName = state.currentStepData?.name;
-
-          if (routeName != null && routeName.isNotEmpty) {
-            Navigator.pushNamed(
-              context,
-              routeName,
-              arguments: {
-                'serviceId': _selectedServiceId,
-                'stepData': state.currentStepData,
-              },
-            );
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('الخطوة التالية غير محددة من السيرفر'),
+    final dynamicStepCubit = context.read<DynamicStepCubit>();
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: AppBar(
+            title: Text(
+              AppHourlyWords.availableServicesTitle.tr,
+              style: context.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
-            );
-          }
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            LocaleKeys.hourly_service_availableServicesTitle.tr(),
-            style: context.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
             ),
+            centerTitle: true,
           ),
-          centerTitle: true,
-        ),
-        body: BlocBuilder<DynamicStepsCubit, DynamicStepsState>(
-          builder: (context, dynamicStepState) {
-            final isStepLoading =
-                dynamicStepState.getStepStatus == RequestStatus.loading;
+          body: BlocBuilder<ServicesCubit, ServicesState>(
+                  builder: (context, state) {
+                    if (state is ServicesLoading) {
+                      return const Center(
+                        child: CircularProgressIndicator.adaptive(),
+                      );
+                    }
 
-            return LoadingOverlay(
-              isLoading: isStepLoading,
-              child: BlocBuilder<ServicesCubit, ServicesState>(
-                builder: (context, state) {
-                  if (state is ServicesLoading) {
-                    return const Center(
-                      child: CircularProgressIndicator.adaptive(),
-                    );
-                  }
-
-                  if (state is ServicesError) {
-                    return Center(
-                      child: Text(
-                        state.message,
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.colors.error,
-                        ),
-                      ),
-                    );
-                  }
-
-                  if (state is ServicesSuccess) {
-                    final services = state.data;
-
-                    if (services.isEmpty) {
+                    if (state is ServicesError) {
                       return Center(
                         child: Text(
-                          LocaleKeys.hourly_service_noServicesAvailable.tr(),
+                          state.message,
+                          textAlign: TextAlign.center,
                           style: context.textTheme.bodyMedium?.copyWith(
-                            color: context.colors.onSurface.withOpacity(.5),
+                            color: context.colors.error,
                           ),
                         ),
                       );
                     }
 
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: services.length,
-                      itemBuilder: (context, index) {
-                        final service = services[index];
+                    if (state is ServicesSuccess) {
+                      final services = state.data;
 
-                        return ServiceCard(
-                          title: service.name ?? '',
-                          description: service.description ?? '',
-                          iconUrl: service.iconUrl ?? '',
-                          onTap: () {
-                            if (isStepLoading) return;
-
-                            _selectedServiceId = service.id;
-                            if (service.serviceNote != null &&
-                                service.serviceNote!.trim().isNotEmpty) {
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (context) => CustomAlertDialog(
-                                  note: service.serviceNote!,
-                                  onConfirm: () {
-                                    _proceedToNextStep();
-                                  },
-                                ),
-                              );
-                            } else {
-                              _proceedToNextStep();
-                            }
-                          },
+                      if (services.isEmpty) {
+                        return Center(
+                          child: Text(
+                            AppHourlyWords.noServicesAvailable.tr,
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: context.colors.onSurface.withOpacity(.5),
+                            ),
+                          ),
                         );
-                      },
-                    );
-                  }
+                      }
 
-                  return const SizedBox.shrink();
-                },
-              ),
-            );
-          },
+                      return ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: services.length,
+                        itemBuilder: (context, index) {
+                          final service = services[index];
+
+                          return ServiceCard(
+                            title: service.name ?? '',
+                            description: service.description ?? '',
+                            iconUrl: service.iconUrl ?? '',
+                            onTap: () {
+
+                              _selectedServiceId = service.id;
+                              if (service.serviceNote != null &&
+                                  service.serviceNote!.trim().isNotEmpty) {
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) => CustomAlertDialog(
+                                    note: service.serviceNote!,
+                                    onConfirm: () {
+                                      _proceedToNextStep();
+                                    },
+                                  ),
+                                );
+                              } else {
+                                _proceedToNextStep();
+                              }
+                            },
+                          );
+                        },
+                      );
+                    }
+
+                    return const SizedBox.shrink();
+                  },
+                ),
         ),
-      ),
+        Loader(loading: dynamicStepCubit.loading),
+
+      ],
     );
   }
 }

@@ -1,9 +1,9 @@
-import '../../../../core/base/request_status_enum.dart';
-import '../../data/models/nationalities_model.dart';
+import '../../../../core/cubits/selectitems_cubit/model/items.dart';
+import '../../../../core/utility/request_status_enum.dart';
 
 class ResourceGroupState {
   final RequestStatus resourceGroupsByServiceStatus;
-  final List<NationalitiesModel> resourceGroupsByService;
+  final List<Item> resourceGroupsByService;
   final String? errorMessage;
 
   const ResourceGroupState({
@@ -14,7 +14,7 @@ class ResourceGroupState {
 
   ResourceGroupState copyWith({
     RequestStatus? resourceGroupsByServiceStatus,
-    List<NationalitiesModel>? resourceGroupsByService,
+    List<Item>? resourceGroupsByService,
     String? errorMessage,
   }) {
     return ResourceGroupState(
